@@ -1,0 +1,2157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RadarSynth Pro v3.14 — Homeopathic Repertory, Acute LSMC, Materia Medica & EMR</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RadarSynth Pro">
+<meta name="theme-color" content="#0f172a">
+<link rel="manifest" href="manifest.json">
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+</script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RadarSynth Pro">
+<meta name="theme-color" content="#0f172a">
+<link rel="manifest" href="manifest.json">
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+</script>
+<style>
+  :root {
+    --bg:#f1f5f9; --panel:#ffffff; --alt:#f8fafc; --head:#1a5276; --head-tx:#ffffff;
+    --border:#dce3ec; --primary:#0e7490; --danger:#dc2626; --success:#059669; --warn:#d97706;
+    --text:#0f172a; --sec:#475569; --muted:#64748b;
+    --g3:#b91c1c; --g2:#1d4ed8; --g1:#334155;
+    --c3-bg:#fee2e2; --c3-tx:#991b1b; --c2-bg:#dbeafe; --c2-tx:#1e40af; --c1-bg:#f1f5f9; --c1-tx:#334155;
+    --chip-bg:#e0f2fe; --chip-tx:#0369a1; --diff-bg:#fef3c7; --diff-tx:#92400e; --r:8px;
+  }
+  body.dark {
+    --bg:#0b1120; --panel:#111827; --alt:#1e293b; --head:#0f172a; --head-tx:#f8fafc;
+    --border:#334155; --primary:#0891b2; --danger:#ef4444; --success:#10b981; --warn:#f59e0b;
+    --text:#f1f5f9; --sec:#cbd5e1; --muted:#94a3b8;
+    --g3:#f87171; --g2:#60a5fa; --g1:#cbd5e1;
+    --c3-bg:#450a0a; --c3-tx:#fca5a5; --c2-bg:#172554; --c2-tx:#93c5fd; --c1-bg:#1e293b; --c1-tx:#cbd5e1;
+    --chip-bg:#164e63; --chip-tx:#bae6fd; --diff-bg:#451a03; --diff-tx:#fcd34d;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  body { background:var(--bg); color:var(--text); height:100vh; display:flex; flex-direction:column; overflow:hidden; font-size:13.5px; }
+  ::-webkit-scrollbar { width:6px; height:6px; }
+  ::-webkit-scrollbar-thumb { background:var(--border); border-radius:99px; }
+
+  /* ==================== UNBREAKABLE TAB & MODAL VISIBILITY ==================== */
+  [data-panel-group] { display:none !important; }
+  [data-panel-group].tab-active { display:block !important; }
+  [data-panel-group].tab-active.tab-flex { display:flex !important; flex-direction:column; }
+  [data-panel-group].tab-active.tab-grid { display:grid !important; }
+  .modal-bg { display:none !important; position:fixed; inset:0; background:rgba(15,23,42,0.58); z-index:90; align-items:center; justify-content:center; padding:10px; }
+  .modal-bg.open { display:flex !important; }
+
+  /* ==================== HEADER ==================== */
+  header { background:var(--head); color:var(--head-tx); padding:8px 12px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; flex-shrink:0; z-index:30; }
+  .brand { display:flex; align-items:center; gap:7px; font-weight:800; font-size:14px; }
+  .brand-logo { width:26px; height:26px; border-radius:6px; background:rgba(255,255,255,0.18); display:flex; align-items:center; justify-content:center; font-size:11px; }
+  .pill { background:rgba(255,255,255,0.18); font-size:11px; padding:2px 8px; border-radius:99px; font-weight:600; }
+  .view-tabs { display:flex; background:rgba(0,0,0,0.22); padding:3px; border-radius:8px; gap:3px; }
+  .v-tab { border:none; background:transparent; color:rgba(255,255,255,0.88); padding:5px 10px; border-radius:6px; font-size:12px; font-weight:700; cursor:pointer; }
+  .v-tab.tab-active { background:#fff; color:#1a5276; }
+  .search-box { flex:1; min-width:150px; display:flex; }
+  .search-box input { width:100%; padding:6px 10px; border-radius:var(--r); border:none; font-size:13px; background:#fff; color:#0f172a; outline:none; }
+  .h-actions { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+
+  /* BUTTONS */
+  .btn { padding:6px 10px; border:none; border-radius:var(--r); cursor:pointer; font-size:12px; font-weight:600; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; text-decoration:none; }
+  .btn:hover { opacity:0.9; }
+  .btn-light { background:rgba(255,255,255,0.16); color:#fff; }
+  .btn-primary { background:var(--primary); color:#fff; }
+  .btn-success { background:var(--success); color:#fff; }
+  .btn-danger { background:var(--danger); color:#fff; }
+  .btn-warn { background:var(--warn); color:#fff; }
+  .btn-outline { background:transparent; border:1px solid var(--border); color:var(--text); }
+  .btn-outline:hover { background:var(--alt); }
+  .btn-sm { padding:4px 8px; font-size:11.5px; }
+  .btn-xs { padding:2px 6px; font-size:11px; }
+
+  /* PROGRESS BAR */
+  #importBar { display:none; background:var(--alt); border-bottom:1px solid var(--border); padding:7px 14px; font-size:12px; color:var(--primary); align-items:center; gap:10px; flex-shrink:0; }
+  .prog-track { flex:1; height:8px; background:var(--border); border-radius:99px; overflow:hidden; }
+  .prog-fill { height:100%; width:0%; background:var(--primary); transition:width 0.15s; }
+
+  /* MAIN WORKSPACES */
+  .ws-main { flex:1; overflow:hidden; min-height:0; }
+  #view-repertory { grid-template-columns:230px 1fr 1.15fr; }
+  .rep-pane { background:var(--panel); border-right:1px solid var(--border); display:flex; flex-direction:column; overflow:hidden; min-height:0; }
+  .rep-pane:last-child { border-right:none; }
+  .pane-head { padding:8px 11px; background:var(--alt); border-bottom:1px solid var(--border); font-weight:700; font-size:11.5px; text-transform:uppercase; color:var(--sec); display:flex; justify-content:space-between; align-items:center; flex-shrink:0; gap:6px; }
+  .pane-body { flex:1; overflow-y:auto; padding:8px; }
+
+  /* LEFT PANE */
+  .clip-wrap { padding:8px; border-bottom:1px solid var(--border); flex-shrink:0; }
+  .src-bar { display:flex; gap:4px; padding:6px 8px; border-bottom:1px solid var(--border); flex-shrink:0; }
+  .src-btn { flex:1; border:1px solid var(--border); background:var(--alt); color:var(--sec); padding:4px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer; }
+  .src-btn.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+  .list-btn { width:100%; text-align:left; border:none; background:transparent; padding:6px 9px; border-radius:var(--r); cursor:pointer; font-size:12.5px; display:flex; justify-content:space-between; align-items:center; margin-bottom:2px; color:var(--text); }
+  .list-btn:hover { background:var(--alt); }
+  .list-btn.active { background:var(--primary); color:#fff; font-weight:600; }
+  .badge { background:rgba(100,116,139,0.18); padding:1px 7px; border-radius:99px; font-size:11px; font-weight:600; }
+  .active .badge { background:rgba(255,255,255,0.25); color:#fff; }
+
+  /* RUBRICS */
+  .rub-card { border:1px solid var(--border); border-radius:var(--r); padding:9px 10px; margin-bottom:8px; background:var(--panel); }
+  .rub-title { font-weight:700; font-size:13px; color:var(--primary); display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+  .rub-meta { font-size:11px; color:var(--muted); margin:3px 0 5px; display:flex; align-items:center; gap:6px; }
+  .src-tag { background:var(--alt); border:1px solid var(--border); padding:1px 5px; border-radius:4px; font-weight:700; font-size:10px; }
+  .rem-list { font-size:12.5px; line-height:1.55; }
+  .rem { cursor:pointer; margin-right:5px; display:inline-block; padding:0 3px; border-radius:4px; }
+  .rem:hover { background:var(--chip-bg); text-decoration:underline; }
+  .g3 { color:var(--g3); font-weight:800; text-transform:uppercase; }
+  .g2 { color:var(--g2); font-style:italic; font-weight:600; }
+  .g1 { color:var(--g1); }
+
+  /* ANALYSIS */
+  .controls { display:flex; gap:6px; flex-wrap:wrap; padding:7px 8px; background:var(--alt); border-bottom:1px solid var(--border); align-items:center; flex-shrink:0; }
+  .controls select { padding:4px 7px; border-radius:6px; border:1px solid var(--border); background:var(--panel); color:var(--text); font-size:11.5px; }
+  .sel-box { max-height:135px; overflow-y:auto; border-bottom:1px solid var(--border); padding:5px 6px; flex-shrink:0; background:var(--panel); }
+  .sel-box.collapsed { display:none; }
+  .sel-row { display:flex; align-items:center; justify-content:space-between; gap:5px; padding:4px 5px; border-bottom:1px solid var(--border); font-size:11.5px; }
+  .an-tabs { display:flex; background:var(--alt); border-bottom:2px solid var(--border); overflow-x:auto; flex-shrink:0; }
+  .an-tab { flex:1; padding:8px 6px; border:none; background:transparent; cursor:pointer; font-weight:700; font-size:11.5px; color:var(--muted); border-bottom:2px solid transparent; white-space:nowrap; margin-bottom:-2px; }
+  .an-tab.tab-active { color:var(--primary); border-bottom-color:var(--primary); background:var(--panel); }
+  .an-panel { flex:1; overflow-y:auto; padding:10px; min-height:0; }
+  #an-grid { padding:0; }
+
+  /* TABLES */
+  .grid-wrap { flex:1; overflow:auto; }
+  table { width:100%; border-collapse:collapse; font-size:11.5px; }
+  th, td { border:1px solid var(--border); padding:6px 5px; text-align:center; }
+  th { background:var(--alt); position:sticky; top:0; z-index:2; }
+  th.sortable { cursor:pointer; user-select:none; }
+  th.sortable:hover { background:var(--chip-bg); color:var(--primary); }
+  .rem-th { cursor:pointer; color:var(--primary); font-weight:700; display:block; }
+  .rem-th:hover { text-decoration:underline; }
+  td.rub-td { text-align:left; font-weight:600; max-width:175px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cell-3 { background:var(--c3-bg); color:var(--c3-tx); font-weight:800; }
+  .cell-2 { background:var(--c2-bg); color:var(--c2-tx); font-weight:700; }
+  .cell-1 { background:var(--c1-bg); color:var(--c1-tx); }
+  .score-row td { background:var(--alt); font-weight:700; color:var(--primary); }
+  tr.diff-row td { background:var(--diff-bg); }
+  tr.diff-row td.rub-td { color:var(--diff-tx); }
+
+  /* SIMILLIMUM & SCORE */
+  .sim-hero { border:2px solid var(--success); border-radius:10px; padding:12px; background:var(--panel); margin-bottom:12px; }
+  .sim-head { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+  .conf-badge { background:var(--success); color:#fff; font-size:12.5px; font-weight:800; padding:3px 10px; border-radius:99px; }
+  .runner-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
+  .score-bar-wrap { width:52px; height:7px; background:var(--border); border-radius:99px; overflow:hidden; display:inline-block; vertical-align:middle; margin-left:5px; }
+  .score-bar-fill { height:100%; background:var(--primary); border-radius:99px; }
+
+  /* SPLIT VIEWS (ACUTE, MM, BOOKS) */
+  .mm-bar { display:flex; gap:8px; flex-wrap:wrap; padding:9px 14px; background:var(--alt); border-bottom:1px solid var(--border); align-items:center; flex-shrink:0; }
+  .mm-bar input { flex:1; min-width:150px; }
+  .mm-bar select { padding:7px 9px; border-radius:7px; border:1px solid var(--border); background:var(--panel); color:var(--text); font-size:12.5px; }
+  .az-bar { display:flex; gap:4px; padding:6px 14px; overflow-x:auto; border-bottom:1px solid var(--border); flex-shrink:0; background:var(--panel); }
+  .az-btn { border:1px solid var(--border); background:var(--alt); color:var(--sec); padding:3px 8px; border-radius:6px; font-size:11.5px; font-weight:700; cursor:pointer; flex-shrink:0; }
+  .az-btn.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+  .split-view { display:grid; grid-template-columns:285px 1fr; flex:1; overflow:hidden; min-height:0; background:var(--panel); }
+  .split-list { border-right:1px solid var(--border); overflow-y:auto; padding:8px; background:var(--alt); }
+  .split-detail { overflow-y:auto; padding:14px; display:flex; flex-direction:column; min-height:0; }
+  .mm-card { width:100%; text-align:left; border:1px solid var(--border); background:var(--panel); border-radius:var(--r); padding:9px 10px; margin-bottom:6px; cursor:pointer; display:block; color:var(--text); }
+  .mm-card.active { border-color:var(--primary); background:var(--chip-bg); }
+  .mobile-back { display:none; margin-bottom:8px; }
+
+  /* ACUTE & LSMC */
+  .acute-subtabs { display:flex; background:var(--alt); border-bottom:2px solid var(--border); padding:0 12px; gap:4px; flex-shrink:0; overflow-x:auto; }
+  .ac-stab { padding:9px 14px; border:none; background:transparent; color:var(--muted); font-size:12.5px; font-weight:700; cursor:pointer; border-bottom:3px solid transparent; margin-bottom:-2px; white-space:nowrap; }
+  .ac-stab.tab-active { color:var(--primary); border-bottom-color:var(--primary); background:var(--panel); }
+  .acute-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(265px,1fr)); gap:10px; }
+  .acute-card { background:var(--panel); border:1px solid var(--border); border-left:4px solid var(--warn); border-radius:var(--r); padding:11px; display:flex; flex-direction:column; gap:7px; }
+  .acute-actions { display:flex; flex-wrap:wrap; gap:5px; }
+  .lsmc-layout { display:grid; grid-template-columns:1.15fr 1fr; flex:1; overflow:hidden; min-height:0; background:var(--panel); }
+  .lsmc-left { overflow-y:auto; padding:12px 14px; border-right:1px solid var(--border); }
+  .lsmc-right { overflow-y:auto; padding:12px 14px; background:var(--alt); }
+  .lsmc-group { background:var(--alt); border:1px solid var(--border); border-radius:var(--r); padding:10px 12px; margin-bottom:10px; }
+  .lsmc-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:7px; font-size:12px; font-weight:800; color:var(--primary); text-transform:uppercase; }
+  .lsmc-chips { display:flex; flex-wrap:wrap; gap:5px; }
+  .lsmc-chip { border:1px solid var(--border); background:var(--panel); color:var(--text); padding:5px 10px; border-radius:99px; font-size:11.5px; font-weight:600; cursor:pointer; }
+  .lsmc-chip.selected { background:var(--primary); color:#fff; border-color:var(--primary); }
+  .lsmc-card { background:var(--panel); border:1px solid var(--border); border-left:4px solid var(--success); border-radius:var(--r); padding:11px 12px; margin-bottom:10px; }
+  .ax-b { width:22px; height:22px; border-radius:6px; display:inline-flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; background:var(--border); color:var(--muted); margin-left:3px; }
+  .ax-b.hit { background:var(--success); color:#fff; }
+
+  /* PDF READER */
+  .book-toolbar { padding:8px 12px; background:var(--panel); border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; flex-shrink:0; }
+  .book-iframe { width:100%; flex:1; min-height:260px; border:none; background:#525659; }
+  .bm-panel { max-height:190px; overflow-y:auto; background:var(--panel); border-top:2px solid var(--border); padding:10px 12px; flex-shrink:0; }
+  .bm-panel.collapsed { display:none; }
+
+  /* WHATSAPP & PRINT PREVIEW */
+  .wa-bg { background:#e5ddd5; border-radius:10px; padding:12px; border:1px solid var(--border); max-height:200px; overflow-y:auto; }
+  body.dark .wa-bg { background:#0b141a; }
+  .wa-bubble { background:#dcf8c6; color:#111b21; padding:10px 12px; border-radius:10px 0 10px 10px; font-size:12.5px; line-height:1.5; white-space:pre-wrap; max-width:92%; margin-left:auto; word-break:break-word; }
+  body.dark .wa-bubble { background:#005c4b; color:#e9edef; }
+  .print-stage { background:#64748b; padding:14px; border-radius:10px; overflow:auto; max-height:46vh; display:flex; justify-content:center; }
+  .paper-sheet { background:#fff; color:#0f172a; padding:20px 24px; box-shadow:0 6px 24px rgba(0,0,0,0.3); font-size:12.5px; line-height:1.55; width:100%; max-width:680px; border-radius:4px; }
+  .paper-sheet.a5 { max-width:460px; font-size:11.5px; padding:14px 18px; }
+
+  /* MOBILE BOTTOM NAV */
+  .m-nav { display:none; position:fixed; bottom:0; left:0; right:0; height:54px; background:var(--panel); border-top:1px solid var(--border); z-index:50; grid-template-columns:repeat(6,1fr); }
+  .m-tab { border:none; background:transparent; color:var(--muted); font-size:10.5px; font-weight:600; cursor:pointer; border-top:3px solid transparent; padding:0 2px; }
+  .m-tab.active { color:var(--primary); font-weight:700; border-top-color:var(--primary); background:var(--alt); }
+
+  @media (max-width:900px) {
+    body { padding-bottom:54px; }
+    #view-repertory.tab-active.tab-grid { display:flex !important; flex-direction:column !important; }
+    #view-repertory .rep-pane { display:none !important; }
+    #view-repertory .rep-pane.mob-active { display:flex !important; flex:1 !important; border-right:none; }
+    .m-nav { display:grid; }
+    .split-view { display:flex; flex-direction:column; }
+    .split-list { border-right:none; flex:1; }
+    .split-detail { display:none; flex:1; }
+    .split-view.show-detail .split-list { display:none; }
+    .split-view.show-detail .split-detail { display:flex; }
+    .mobile-back { display:inline-flex; }
+    .lsmc-layout { display:flex; flex-direction:column; overflow-y:auto; }
+    .lsmc-left { border-right:none; border-bottom:2px solid var(--border); overflow:visible; }
+    .lsmc-right { overflow:visible; }
+    .runner-grid { grid-template-columns:1fr; }
+  }
+
+  /* MODALS */
+  .modal { background:var(--panel); color:var(--text); width:100%; max-width:720px; max-height:90vh; border-radius:12px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 15px 40px rgba(0,0,0,0.3); }
+  .modal.modal-sm { max-width:390px; }
+  .modal-head { background:var(--head); color:#fff; padding:11px 16px; display:flex; justify-content:space-between; align-items:center; font-weight:700; font-size:14px; }
+  .modal-tabs { display:flex; background:var(--alt); border-bottom:1px solid var(--border); overflow-x:auto; flex-shrink:0; }
+  .tab-btn { flex:1; padding:10px 12px; border:none; background:transparent; cursor:pointer; font-weight:600; font-size:12.5px; color:var(--muted); border-bottom:2px solid transparent; white-space:nowrap; }
+  .tab-btn.tab-active { color:var(--primary); border-bottom-color:var(--primary); background:var(--panel); font-weight:700; }
+  .modal-body { padding:14px; overflow-y:auto; flex:1; font-size:13px; line-height:1.5; }
+
+  /* FORMS & HELPERS */
+  .f-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+  .f-grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:10px; }
+  @media (max-width:600px) { .f-grid, .f-grid-3 { grid-template-columns:1fr; } }
+  .field label { display:block; font-size:11.5px; font-weight:700; color:var(--sec); margin-bottom:4px; }
+  input[type="text"], input[type="tel"], textarea, select.fc { width:100%; padding:7px 10px; border:1px solid var(--border); border-radius:7px; background:var(--panel); color:var(--text); font-size:13px; outline:none; }
+  .box { background:var(--alt); border:1px solid var(--border); border-radius:var(--r); padding:10px 12px; margin-bottom:10px; }
+  .sec-t { font-weight:700; color:var(--primary); font-size:11.5px; text-transform:uppercase; margin-bottom:5px; }
+  .tag-row { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:8px; }
+  .tag { background:var(--chip-bg); color:var(--chip-tx); padding:2px 8px; border-radius:6px; font-size:11.5px; font-weight:600; }
+  .chip { display:inline-block; background:var(--panel); border:1px solid var(--primary); color:var(--primary); padding:2px 8px; border-radius:99px; font-size:11.5px; font-weight:600; cursor:pointer; margin:1px 2px; }
+  .chip:hover { background:var(--primary); color:#fff; }
+  .drop-zone { border:2px dashed var(--primary); border-radius:10px; padding:14px; text-align:center; background:var(--alt); cursor:pointer; margin-bottom:10px; }
+  .drop-zone.over { background:var(--chip-bg); }
+
+  #toast { display:none; position:fixed; bottom:64px; right:16px; z-index:120; background:#0f172a; color:#fff; padding:9px 15px; border-radius:8px; font-size:12.5px; font-weight:600; box-shadow:0 8px 20px rgba(0,0,0,0.25); }
+  #printArea { display:none; }
+  @media print {
+    body > *:not(#printArea) { display:none !important; }
+    #printArea { display:block !important; background:#fff; color:#000; padding:16px; font-size:13px; line-height:1.5; }
+  }
+</style>
+</head>
+<body>
+
+<div id="app-shell" style="display:flex; flex-direction:column; flex:1; overflow:hidden; min-height:0;">
+<!-- ==================== TOP HEADER ==================== -->
+<header>
+  <div class="brand">
+    <div class="brand-logo">RS</div>
+    <span>RadarSynth Pro v3.14</span>
+    <span class="pill" id="dbCountBadge">40 Rubrics</span>
+  </div>
+
+  <!-- GROUP: main -->
+  <div class="view-tabs">
+    <button type="button" class="v-tab tab-active" data-tab-group="main" data-tab-target="view-repertory">🧭 Repertory</button>
+    <button type="button" class="v-tab" data-tab-group="main" data-tab-target="view-acute">⚡ Acute & LSMC</button>
+    <button type="button" class="v-tab" data-tab-group="main" data-tab-target="view-mm">📖 Materia Medica</button>
+    <button type="button" class="v-tab" data-tab-group="main" data-tab-target="view-books">📚 Books</button>
+  </div>
+
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="Search rubrics, symptoms, or remedy (e.g. anxiety, thirst, ars)...">
+  </div>
+
+  <div class="h-actions">
+    <button type="button" class="btn btn-warn" data-action="go-lsmc">🧭 LSMC</button>
+    <button type="button" class="btn btn-success" data-action="go-sim">🎯 Simillimum</button>
+    <button type="button" class="btn btn-light" data-action="open-rubric-modal">+ Rubric</button>
+    <button type="button" class="btn btn-primary" data-open-modal="addMMModal">+ Add MM</button>
+    <button type="button" class="btn btn-light" data-open-modal="emrModal">EMR</button>
+    <button type="button" class="btn btn-light" data-action="open-wa">💬 WA</button>
+    <button type="button" class="btn btn-light" data-action="open-print">🖨️ Print</button>
+    <button type="button" class="btn btn-light" data-open-modal="dbModal">DB</button>
+    <button type="button" class="btn btn-light" data-action="toggle-dark" id="btnDark">🌙</button>
+  </div>
+</header>
+
+<div id="importBar">
+  <span id="importText">Importing...</span>
+  <div class="prog-track"><div class="prog-fill" id="importFill"></div></div>
+</div>
+
+<!-- ==================== 1. REPERTORY WORKSPACE ==================== -->
+<div id="view-repertory" class="ws-main tab-grid tab-active" data-panel-group="main">
+  <!-- Left Pane -->
+  <div class="rep-pane mob-active" id="pane-chapters">
+    <div class="pane-head"><span>Clipboards</span></div>
+    <div class="clip-wrap" id="clipboardList"></div>
+    <div class="pane-head"><span>Source Filter</span></div>
+    <div class="src-bar">
+      <button type="button" class="src-btn active" data-action="set-src" data-src="ALL">ALL</button>
+      <button type="button" class="src-btn" data-action="set-src" data-src="S">S</button>
+      <button type="button" class="src-btn" data-action="set-src" data-src="K">K</button>
+      <button type="button" class="src-btn" data-action="set-src" data-src="B">B</button>
+    </div>
+    <div class="pane-head"><span>Chapters</span></div>
+    <div class="pane-body" id="chapterList"></div>
+  </div>
+
+  <!-- Center Pane -->
+  <div class="rep-pane" id="pane-rubrics">
+    <div class="pane-head">
+      <span id="chapterTitle">All Chapters</span>
+      <span id="rubricCount" style="font-weight:500; text-transform:none;"></span>
+    </div>
+    <div class="pane-body" id="rubricList"></div>
+  </div>
+
+  <!-- Right Pane -->
+  <div class="rep-pane" id="pane-analysis">
+    <div class="pane-head">
+      <span>Repertorization & Analysis</span>
+      <div style="display:flex; gap:5px;">
+        <button type="button" class="btn btn-outline btn-xs" data-action="toggle-sel-box" id="btnToggleSel">Hide Rubrics</button>
+        <button type="button" class="btn btn-danger btn-xs" data-action="clear-clip">Clear</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <label style="font-size:11.5px; display:flex; align-items:center; gap:4px; cursor:pointer; font-weight:600;">
+        <input type="checkbox" id="allClipsToggle"> Combine All
+      </label>
+      <label style="font-size:11.5px; display:flex; align-items:center; gap:4px; cursor:pointer; font-weight:600;" title="Group rubrics by chapter so a remedy is not double-scored">
+        <input type="checkbox" id="groupRubToggle"> Group Rubrics
+      </label>
+      <select id="kingdomFilter">
+        <option value="ALL">All Kingdoms</option><option>Plant</option><option>Mineral</option><option>Animal</option><option>Nosode</option>
+      </select>
+      <select id="miasmFilter">
+        <option value="ALL">All Miasms</option><option>Psora</option><option>Sycosis</option><option>Syphilis</option><option>Tubercular</option>
+      </select>
+    </div>
+
+    <div class="sel-box" id="selectedRubricsBox"></div>
+
+    <!-- GROUP: analysis -->
+    <div class="an-tabs">
+      <button type="button" class="an-tab tab-active" data-tab-group="analysis" data-tab-target="an-grid">📊 Grid</button>
+      <button type="button" class="an-tab" data-tab-group="analysis" data-tab-target="an-sim">🎯 Simillimum</button>
+      <button type="button" class="an-tab" data-tab-group="analysis" data-tab-target="an-tot">📋 Totality</button>
+      <button type="button" class="an-tab" data-tab-group="analysis" data-tab-target="an-score">📈 Score</button>
+      <button type="button" class="an-tab" data-tab-group="analysis" data-tab-target="an-ddx">⚖️ DDx</button>
+    </div>
+
+    <div id="an-grid" class="an-panel tab-flex tab-active" data-panel-group="analysis">
+      <div class="controls">
+        <span style="font-size:11.5px; font-weight:700; color:var(--sec);">Sort:</span>
+        <select id="gridSortMode">
+          <option value="totality">Totality (Cov + Deg)</option>
+          <option value="degrees">Sum of Degrees</option>
+          <option value="srp">Small Rubrics (SRP)</option>
+        </select>
+      </div>
+      <div class="grid-wrap" id="analysisGrid"></div>
+    </div>
+    <div id="an-sim" class="an-panel" data-panel-group="analysis"></div>
+    <div id="an-tot" class="an-panel" data-panel-group="analysis"></div>
+    <div id="an-score" class="an-panel" data-panel-group="analysis"></div>
+    <div id="an-ddx" class="an-panel" data-panel-group="analysis"></div>
+  </div>
+</div>
+
+<!-- ==================== 2. ACUTE & LSMC WORKSPACE ==================== -->
+<div id="view-acute" class="ws-main tab-flex" data-panel-group="main">
+  <!-- GROUP: acute -->
+  <div class="acute-subtabs">
+    <button type="button" class="ac-stab tab-active" data-tab-group="acute" data-tab-target="ac-list">⚡ 32 Acute Conditions</button>
+    <button type="button" class="ac-stab" data-tab-group="acute" data-tab-target="ac-lsmc">🧭 LSMC Near-Simillimum Finder</button>
+    <button type="button" class="ac-stab" data-tab-group="acute" data-tab-target="ac-custom">➕ Custom Protocol</button>
+  </div>
+
+  <!-- Panel 1: 32 Acute Conditions -->
+  <div id="ac-list" class="ws-main tab-flex tab-active" data-panel-group="acute">
+    <div class="mm-bar">
+      <span class="pill" style="background:var(--warn); color:#fff;" id="acuteCountBadge">32 Conditions</span>
+      <input type="text" id="acuteSearch" placeholder="Search acute conditions, symptoms, or remedy (e.g. dengue, cough, stone, piles)...">
+    </div>
+    <div class="az-bar" id="acuteCatBar"></div>
+    <div class="split-view" id="acuteSplit">
+      <div class="split-list" id="acuteList"></div>
+      <div class="split-detail" id="acuteDetail"></div>
+    </div>
+  </div>
+
+  <!-- Panel 2: Boenninghausen's LSMC Finder -->
+  <div id="ac-lsmc" class="ws-main tab-flex" data-panel-group="acute">
+    <div class="mm-bar" style="padding:7px 14px;">
+      <strong style="font-size:12px; color:var(--primary);">🧭 Boenninghausen's LSMC Acute Near-Simillimum Finder (45 Remedies)</strong>
+      <button type="button" class="btn btn-danger btn-xs" data-action="lsmc-clear" style="margin-left:auto;">✕ Clear Selection</button>
+    </div>
+    <div class="lsmc-layout">
+      <div class="lsmc-left" id="lsmcChipsPane"></div>
+      <div class="lsmc-right" id="lsmcResultsPane"></div>
+    </div>
+  </div>
+
+  <!-- Panel 3: Custom Acute Protocol -->
+  <div id="ac-custom" class="ws-main" style="overflow-y:auto; padding:14px;" data-panel-group="acute">
+    <div class="box" style="max-width:740px; margin:0 auto 14px;">
+      <div class="sec-t">➕ Add Custom Acute Protocol (Saved Offline)</div>
+      <div class="f-grid">
+        <div class="field"><label>Condition Title *</label><input type="text" id="acTitle" placeholder="e.g. Acute Allergic Cough"></div>
+        <div class="field"><label>Category</label>
+          <select id="acCat" class="fc">
+            <option>Fever/Infection</option><option>Respiratory/ENT</option><option>GI/Liver</option>
+            <option>Pain/Ortho/Trauma</option><option>Skin/Allergy</option><option>Urinary/Female</option><option>Mind/Pediatric</option>
+          </select>
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <label>Remedies (1 per line: <code>Remedy | Potency | Dose | Keynote</code>) *</label>
+        <textarea id="acRems" rows="4" placeholder="Kali-bi | 30C | 4 pills TDS | Thick ropy yellow-green nasal discharge&#10;Puls | 30C | 4 pills TDS | Bland yellow-green mucus, worse warm room"></textarea>
+      </div>
+      <div style="text-align:right;"><button type="button" class="btn btn-success" data-action="save-custom-acute">Save Custom Protocol</button></div>
+    </div>
+    <div style="max-width:740px; margin:0 auto;" id="customAcuteList"></div>
+  </div>
+</div>
+
+<!-- ==================== 3. MATERIA MEDICA LIBRARY ==================== -->
+<div id="view-mm" class="ws-main tab-flex" data-panel-group="main">
+  <div class="mm-bar">
+    <span class="pill" style="background:var(--primary); color:#fff;" id="mmCountBadge">30 Remedies</span>
+    <input type="text" id="mmSearch" placeholder="Search remedy name, keynotes, thermal, mind, modalities...">
+    <select id="mmKingFilter">
+      <option value="ALL">All Kingdoms</option><option>Plant</option><option>Mineral</option><option>Animal</option><option>Nosode</option>
+    </select>
+    <select id="mmMiasmFilter">
+      <option value="ALL">All Miasms</option><option>Psora</option><option>Sycosis</option><option>Syphilis</option><option>Tubercular</option>
+    </select>
+    <button type="button" class="btn btn-success btn-sm" data-open-modal="addMMModal">+ Add Materia Medica</button>
+  </div>
+  <div class="az-bar" id="mmAzBar"></div>
+  <div class="split-view" id="mmSplit">
+    <div class="split-list" id="mmList"></div>
+    <div class="split-detail" id="mmDetail">
+      <div style="margin:auto; text-align:center; color:var(--muted);">Select a remedy on the left to read Materia Medica.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 4. OFFLINE PDF BOOK LIBRARY ==================== -->
+<div id="view-books" class="ws-main tab-flex" data-panel-group="main">
+  <div class="mm-bar">
+    <span class="pill" style="background:var(--primary); color:#fff;" id="bookStatsBadge">0 Books (0 MB)</span>
+    <input type="text" id="bookSearch" placeholder="Search PDF books by title or category...">
+    <select id="bookUploadCat">
+      <option value="Materia Medica">Materia Medica</option>
+      <option value="Repertory">Repertory</option>
+      <option value="Organon">Organon</option>
+      <option value="Clinical">Clinical</option>
+    </select>
+    <button type="button" class="btn btn-success btn-sm" data-action="pick-pdf">📤 Upload PDF Book(s)</button>
+    <input type="file" id="pdfFileInput" accept=".pdf,application/pdf" multiple style="display:none">
+  </div>
+  <div class="az-bar" id="bookCatBar"></div>
+  <div class="split-view" id="bookSplit">
+    <div class="split-list" style="display:flex; flex-direction:column;">
+      <div class="drop-zone" id="pdfDropZone" style="padding:10px;">
+        <div style="font-size:12px; font-weight:700; color:var(--primary);">📚 Drag & Drop PDF Books Here</div>
+        <div style="font-size:11px; color:var(--muted);">Stored offline in IndexedDB</div>
+      </div>
+      <div id="bookList" style="flex:1; overflow-y:auto;"></div>
+    </div>
+    <div class="split-detail" id="bookMain" style="padding:0;">
+      <div style="margin:auto; text-align:center; color:var(--muted); padding:28px;">
+        <div style="font-size:32px; margin-bottom:8px;">📚</div>
+        <div style="font-weight:700; margin-bottom:4px;">Offline PDF Book Library & Reader</div>
+        <div style="font-size:12px;">Upload Kent, Boericke, Allen, or Organon PDFs to read offline with Bookmarks & Study Notes.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MOBILE BOTTOM NAV (<=900px) ==================== -->
+<nav class="m-nav">
+  <button type="button" class="m-tab active" data-mob-view="pane-chapters">Chapters</button>
+  <button type="button" class="m-tab" data-mob-view="pane-rubrics">Rubrics</button>
+  <button type="button" class="m-tab" data-mob-view="pane-analysis">Analysis</button>
+  <button type="button" class="m-tab" data-mob-view="view-acute">⚡ Acute</button>
+  <button type="button" class="m-tab" data-mob-view="view-mm">📖 MM</button>
+  <button type="button" class="m-tab" data-mob-view="view-books">📚 Books</button>
+</nav>
+
+<!-- ==================== MODAL: ADD / UPLOAD MATERIA MEDICA ==================== -->
+<div class="modal-bg" id="addMMModal">
+  <div class="modal">
+    <div class="modal-head">
+      <span>➕ Add / Upload Materia Medica</span>
+      <button type="button" class="btn btn-light btn-sm" data-close-modal="addMMModal">✕</button>
+    </div>
+    <!-- GROUP: addmm -->
+    <div class="modal-tabs">
+      <button type="button" class="tab-btn tab-active" data-tab-group="addmm" data-tab-target="addmm-upload">📤 Upload File (.json / .csv / .txt)</button>
+      <button type="button" class="tab-btn" data-tab-group="addmm" data-tab-target="addmm-manual">✍️ Add Manually</button>
+    </div>
+    <div class="modal-body">
+      <div id="addmm-upload" class="tab-active" data-panel-group="addmm">
+        <div class="drop-zone" id="mmDropZone">
+          <div style="font-size:22px; margin-bottom:4px;">📤</div>
+          <div style="font-weight:700; color:var(--primary); margin-bottom:4px;">Drag & Drop Materia Medica File(s)</div>
+          <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">Supports JSON (<code>{"mm":[...]}</code>), CSV, or TXT</div>
+          <button type="button" class="btn btn-primary" data-action="pick-mm">Choose File(s)</button>
+          <input type="file" id="mmFileInput" accept=".json,.csv,.txt" multiple style="display:none">
+        </div>
+        <div class="box" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div style="display:flex; gap:12px; font-size:12.5px;">
+            <label><input type="radio" name="mmMode" value="merge" checked> Merge</label>
+            <label><input type="radio" name="mmMode" value="replace"> Replace Custom MM</label>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" data-action="sample-mm-csv">⬇ Sample MM CSV</button>
+        </div>
+        <div id="mmUploadSummary" class="box" style="display:none;"></div>
+      </div>
+
+      <div id="addmm-manual" data-panel-group="addmm">
+        <div class="f-grid">
+          <div class="field"><label>Abbreviation *</label><input type="text" id="mAbbr" placeholder="e.g. Thuj"></div>
+          <div class="field"><label>Full Name *</label><input type="text" id="mName" placeholder="e.g. Thuja Occidentalis"></div>
+          <div class="field"><label>Kingdom</label><select id="mKing" class="fc"><option>Plant</option><option>Mineral</option><option>Animal</option><option>Nosode</option></select></div>
+          <div class="field"><label>Miasm</label><select id="mMiasm" class="fc"><option>Psora</option><option>Sycosis</option><option>Syphilis</option><option>Tubercular</option></select></div>
+          <div class="field"><label>Thermal</label><input type="text" id="mTherm" placeholder="Chilly / Hot"></div>
+          <div class="field"><label>Thirst</label><input type="text" id="mThirst" placeholder="Small sips / Thirstless"></div>
+        </div>
+        <div class="field" style="margin-bottom:8px;"><label>Mind</label><textarea id="mMind" rows="2"></textarea></div>
+        <div class="field" style="margin-bottom:8px;"><label>Keynotes</label><textarea id="mKey" rows="2"></textarea></div>
+        <div class="field" style="margin-bottom:8px;"><label>Modalities</label><textarea id="mMod" rows="2"></textarea></div>
+        <div class="field" style="margin-bottom:8px;"><label>Relationships</label><input type="text" id="mRel" placeholder="Comp: Med, Sil"></div>
+        <div class="field" style="margin-bottom:10px;"><label>Clinical Notes</label><textarea id="mNote" rows="2"></textarea></div>
+        <div style="text-align:right;"><button type="button" class="btn btn-success" data-action="save-manual-mm">Save Materia Medica</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: ADD / EDIT RUBRIC ==================== -->
+<div class="modal-bg" id="rubricModal">
+  <div class="modal">
+    <div class="modal-head">
+      <span id="rubModalTitle">Add New Rubric</span>
+      <button type="button" class="btn btn-light btn-sm" data-close-modal="rubricModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editRubId">
+      <div class="f-grid">
+        <div class="field"><label>Chapter *</label><input type="text" id="rChap" placeholder="e.g. MIND"></div>
+        <div class="field"><label>Source</label><select id="rSrc" class="fc"><option value="S">Synthesis (S)</option><option value="K">Kent (K)</option><option value="B">Boenninghausen (B)</option></select></div>
+      </div>
+      <div class="field" style="margin-bottom:8px;"><label>Rubric Path *</label><input type="text" id="rPath" placeholder="e.g. MIND - FEAR - dark; of"></div>
+      <div class="field" style="margin-bottom:12px;"><label>Remedies (Format: Ars:3; Phos:2; Lyc:1) *</label><textarea id="rRems" rows="3" placeholder="Ars:3; Phos:2; Lyc:1"></textarea></div>
+      <div style="display:flex; justify-content:space-between;">
+        <button type="button" class="btn btn-danger btn-sm" id="btnDelRub" data-action="delete-rubric" style="display:none;">Delete</button>
+        <button type="button" class="btn btn-success" data-action="save-rubric" style="margin-left:auto;">Save Rubric</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: REMEDY DETAIL (3 TABS) ==================== -->
+<div class="modal-bg" id="remedyModal">
+  <div class="modal">
+    <div class="modal-head">
+      <span id="remModalTitle">Remedy</span>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="btn btn-light btn-sm" data-action="edit-full-mm">✎ Edit Full MM</button>
+        <button type="button" class="btn btn-light btn-sm" data-close-modal="remedyModal">✕</button>
+      </div>
+    </div>
+    <!-- GROUP: remmodal -->
+    <div class="modal-tabs">
+      <button type="button" class="tab-btn tab-active" data-tab-group="remmodal" data-tab-target="rm-mm">📖 Materia Medica</button>
+      <button type="button" class="tab-btn" data-tab-group="remmodal" data-tab-target="rm-rel">🔗 Relationships</button>
+      <button type="button" class="tab-btn" data-tab-group="remmodal" data-tab-target="rm-ext">🔍 Extraction</button>
+    </div>
+    <div class="modal-body">
+      <div id="rm-mm" class="tab-active" data-panel-group="remmodal"></div>
+      <div id="rm-rel" data-panel-group="remmodal"></div>
+      <div id="rm-ext" data-panel-group="remmodal"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: PATIENT EMR (3 TABS) ==================== -->
+<div class="modal-bg" id="emrModal">
+  <div class="modal">
+    <div class="modal-head">
+      <span>👤 Patient EMR — Case-Taking, Follow-up & Rx</span>
+      <button type="button" class="btn btn-light btn-sm" data-close-modal="emrModal">✕</button>
+    </div>
+    <!-- GROUP: emr -->
+    <div class="modal-tabs">
+      <button type="button" class="tab-btn tab-active" data-tab-group="emr" data-tab-target="emr-case">📝 Case-Taking</button>
+      <button type="button" class="tab-btn" data-tab-group="emr" data-tab-target="emr-rx">💊 Follow-up & Rx</button>
+      <button type="button" class="tab-btn" data-tab-group="emr" data-tab-target="emr-saved">📂 Saved Cases</button>
+    </div>
+    <div class="modal-body">
+      <div id="emr-case" class="tab-active" data-panel-group="emr">
+        <div class="f-grid">
+          <div class="field"><label>Patient Name *</label><input type="text" id="ptName" placeholder="Full Name"></div>
+          <div class="field"><label>Age / Sex</label><input type="text" id="ptAge" placeholder="e.g. 34 / F"></div>
+          <div class="field"><label>Phone (WhatsApp)</label><input type="tel" id="ptPhone" placeholder="10-digit mobile"></div>
+          <div class="field"><label>Thermal</label><input type="text" id="ptTherm" placeholder="Chilly / Hot"></div>
+          <div class="field"><label>Thirst</label><input type="text" id="ptThirst" placeholder="Small sips / Thirstless"></div>
+          <div class="field"><label>Mind / Generals</label><input type="text" id="ptMind" placeholder="Anxiety, cravings, sleep..."></div>
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <label style="display:flex; justify-content:space-between; align-items:center;">
+            <span>Chief Complaint & Modalities</span>
+            <button type="button" class="btn btn-outline btn-xs" data-action="voice-notes" id="btnMic">🎤 Voice-to-Text</button>
+          </label>
+          <textarea id="ptChief" rows="3" placeholder="Location, sensation, modalities..."></textarea>
+        </div>
+        <button type="button" class="btn btn-primary" data-action="save-case">Save Case & Clipboards</button>
+      </div>
+
+      <div id="emr-rx" data-panel-group="emr">
+        <div class="f-grid">
+          <div class="field"><label>Prescribed Remedy</label><input type="text" id="rxRem" placeholder="e.g. Arsenicum Album"></div>
+          <div class="field"><label>Potency</label><select id="rxPot" class="fc"><option>30C</option><option selected>200C</option><option>1M</option><option>10M</option><option>LM1</option><option>6X</option><option>Q/MT</option></select></div>
+        </div>
+        <div class="field" style="margin-bottom:8px;"><label>Dose & Repetition</label><input type="text" id="rxDose" value="4 pills TDS x 7 days"></div>
+        <div class="field" style="margin-bottom:8px;">
+          <label>Kent's 12 Observations</label>
+          <select id="rxKent" class="fc">
+            <option value="">-- Select Observation --</option>
+            <option>1. Prolonged aggravation & final decline</option><option>2. Long aggravation, slow improvement</option>
+            <option>3. Quick short aggravation, rapid improvement</option><option>4. No aggravation, rapid cure (Ideal)</option>
+            <option>5. Amelioration first, then aggravation</option><option>6. Too short relief of symptoms</option>
+            <option>7. Full-time amelioration, no special relief</option><option>8. Proves every remedy (Oversensitive)</option>
+            <option>9. Action of medicines on provers</option><option>10. New symptoms appearing after remedy</option>
+            <option>11. Old symptoms reappearing (Hering's Law)</option><option>12. Symptoms take wrong direction (Inward)</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:10px;"><label>Follow-up Notes</label><textarea id="rxNotes" rows="2"></textarea></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" data-action="save-case">Save Rx</button>
+          <button type="button" class="btn btn-success" data-action="open-wa">💬 WhatsApp</button>
+          <button type="button" class="btn btn-outline" data-action="open-print">🖨️ Print</button>
+        </div>
+      </div>
+
+      <div id="emr-saved" data-panel-group="emr">
+        <div id="savedCasesList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: WHATSAPP PREVIEW & SHARE ==================== -->
+<div class="modal-bg" id="waModal">
+  <div class="modal">
+    <div class="modal-head">
+      <span>💬 WhatsApp Preview & Share</span>
+      <button type="button" class="btn btn-light btn-sm" data-close-modal="waModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="f-grid">
+        <div class="field"><label>Patient Name</label><input type="text" id="waPtName" placeholder="Patient Name"></div>
+        <div class="field">
+          <label style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <span>WhatsApp Mobile</span>
+            <span id="waPhoneBadge" class="tag" style="font-size:10.5px; padding:1px 6px;">Select contact in WhatsApp</span>
+          </label>
+          <input type="tel" id="waPhone" placeholder="10-digit mobile (auto +91)">
+        </div>
+        <div class="field"><label>Remedy + Potency</label><input type="text" id="waRem" placeholder="e.g. Arsenicum Album 200C"></div>
+        <div class="field"><label>Dose</label><input type="text" id="waDose" placeholder="4 pills TDS x 7 days"></div>
+        <div class="field"><label>Follow-up</label><input type="text" id="waFollowup" value="7 દિવસ પછી (After 7 days)"></div>
+        <div class="field"><label>Language</label><select id="waLang" class="fc"><option value="gu">ગુજરાતી (Default)</option><option value="en">English</option></select></div>
+      </div>
+      <div class="box" style="display:flex; gap:12px; flex-wrap:wrap; font-size:12px; padding:7px 10px;">
+        <label><input type="checkbox" id="waIncHeader" checked> Clinic Header</label>
+        <label><input type="checkbox" id="waIncPareji" checked> Homeopathic Pareji Guide</label>
+      </div>
+      <div class="sec-t">Live WhatsApp Chat Preview</div>
+      <div class="wa-bg" style="margin-bottom:10px;"><div class="wa-bubble" id="waPreviewBubble"></div></div>
+      <div class="field" style="margin-bottom:10px;"><label>Edit Message</label><textarea id="waMsgEdit" rows="4"></textarea></div>
+      <div style="display:flex; gap:6px; justify-content:flex-end; flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline" data-action="copy-wa">📋 Copy Message</button>
+        <button type="button" class="btn btn-warn" data-action="share-wa">📤 Share</button>
+        <a id="waAppLink" href="whatsapp://send" target="_blank" rel="noopener" class="btn btn-primary">📱 WhatsApp App</a>
+        <a id="waWebLink" href="https://api.whatsapp.com/send" target="_blank" rel="noopener" class="btn btn-success">💬 Open in WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: LIVE PRINT PREVIEW ==================== -->
+<div class="modal-bg" id="printModal">
+  <div class="modal" style="max-width:780px;">
+    <div class="modal-head">
+      <span>🖨️ Live Print Preview & Clinic Letterhead</span>
+      <button type="button" class="btn btn-light btn-sm" data-close-modal="printModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="box" style="padding:8px 10px;">
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:8px;">
+          <label style="font-size:12px; font-weight:700;">Size: <select id="prSize" style="padding:3px 6px;"><option value="a4">A4</option><option value="a5">A5</option></select></label>
+          <label style="font-size:12px; font-weight:700;">Lang: <select id="prLang" style="padding:3px 6px;"><option value="bi">Gujarati + English</option><option value="en">English Only</option></select></label>
+          <button type="button" class="btn btn-outline btn-xs" data-action="toggle-clinic" style="margin-left:auto;">⚙️ Edit Letterhead</button>
+        </div>
+        <div id="clinicEditBox" style="display:none; border-top:1px solid var(--border); padding-top:8px; margin-bottom:8px;">
+          <div class="f-grid">
+            <div class="field"><label>Clinic Name</label><input type="text" id="clName"></div>
+            <div class="field"><label>Doctor Name</label><input type="text" id="clDoc"></div>
+            <div class="field"><label>Address & Phone</label><input type="text" id="clAddr"></div>
+          </div>
+          <div style="text-align:right;"><button type="button" class="btn btn-primary btn-xs" data-action="save-clinic">Save Letterhead</button></div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; font-size:11.5px;">
+          <label><input type="checkbox" id="prSecHead" checked> Letterhead</label>
+          <label><input type="checkbox" id="prSecPt" checked> Patient</label>
+          <label><input type="checkbox" id="prSecRx" checked> Rx</label>
+          <label><input type="checkbox" id="prSecPareji" checked> Pareji</label>
+          <label><input type="checkbox" id="prSecTot"> Totality</label>
+          <label><input type="checkbox" id="prSecScores"> Top 5 Scores</label>
+        </div>
+      </div>
+      <div class="print-stage" style="margin-bottom:10px;"><div class="paper-sheet" id="printPreviewPaper"></div></div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" data-action="dl-print-html">⬇️ Download Print HTML</button>
+        <button type="button" class="btn btn-primary" data-action="do-print">🖨️ Print / Save PDF</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: IMPORT / DB ==================== -->
+<div class="modal-bg" id="dbModal">
+  <div class="modal">
+    <div class="modal-head">
+      <span>💾 Import / Database Manager (50,000+ Ready)</span>
+      <button type="button" class="btn btn-light btn-sm" data-close-modal="dbModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="box">
+        <div class="sec-t">Chunked CSV / JSON Repertory Import</div>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:8px;">CSV: <code>chapter,rubric,remedies</code> or <code>source,chapter,rubric,remedies</code></p>
+        <input type="file" id="repFileInput" accept=".csv,.json" multiple>
+      </div>
+      <div class="box" style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-success" data-action="export-backup">Export Cases & MM JSON</button>
+        <button type="button" class="btn btn-primary" data-action="pick-restore">Restore Cases / MM</button>
+        <input type="file" id="restoreFileInput" accept=".json" style="display:none">
+        <button type="button" class="btn btn-danger" data-action="clear-rubrics">Clear Rubrics</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CUSTOM CONFIRM MODAL -->
+<div class="modal-bg" id="confirmModal">
+  <div class="modal modal-sm">
+    <div class="modal-head"><span id="cTitle">Confirm</span></div>
+    <div class="modal-body">
+      <p id="cMsg" style="margin-bottom:14px;"></p>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-outline" data-action="confirm-no">Cancel</button>
+        <button type="button" class="btn btn-danger" data-action="confirm-yes">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="printArea"></div>
+</div>
+
+<!-- ==================== SCRIPT 1: STANDALONE UNBREAKABLE TAB & MODAL ENGINE ==================== -->
+<script id="tab-engine">
+(function () {
+  window.activateTab = function (group, target) {
+    document.querySelectorAll('[data-tab-group="' + group + '"]').forEach(function (b) {
+      b.classList.toggle("tab-active", b.getAttribute("data-tab-target") === target);
+    });
+    document.querySelectorAll('[data-panel-group="' + group + '"]').forEach(function (p) {
+      p.classList.toggle("tab-active", p.id === target);
+    });
+    if (group === "main") {
+      document.querySelectorAll("[data-mob-view]").forEach(function (mb) {
+        var v = mb.getAttribute("data-mob-view");
+        if (target === "view-acute" || target === "view-mm" || target === "view-books") {
+          mb.classList.toggle("active", v === target);
+        } else if (v === "view-acute" || v === "view-mm" || v === "view-books") {
+          mb.classList.remove("active");
+        }
+      });
+    }
+    try { if (window.onTabChanged) window.onTabChanged(group, target); } catch (err) { console.error(err); }
+  };
+
+  window.switchMobileView = function (view) {
+    document.querySelectorAll("[data-mob-view]").forEach(function (mb) {
+      mb.classList.toggle("active", mb.getAttribute("data-mob-view") === view);
+    });
+    if (view === "view-acute" || view === "view-mm" || view === "view-books") {
+      window.activateTab("main", view);
+      return;
+    }
+    window.activateTab("main", "view-repertory");
+    document.querySelectorAll("#view-repertory .rep-pane").forEach(function (p) {
+      p.classList.toggle("mob-active", p.id === view);
+    });
+    try { if (window.onTabChanged) window.onTabChanged("mobile", view); } catch (err) { console.error(err); }
+  };
+
+  window.openModal = function (id) {
+    var m = document.getElementById(id);
+    if (m) m.classList.add("open");
+    try { if (window.onTabChanged) window.onTabChanged("modal", id); } catch (err) { console.error(err); }
+  };
+
+  window.closeModal = function (id) {
+    var m = document.getElementById(id);
+    if (m) m.classList.remove("open");
+  };
+
+  document.addEventListener("click", function (e) {
+    var tBtn = e.target.closest("[data-tab-group][data-tab-target]");
+    if (tBtn) {
+      window.activateTab(tBtn.getAttribute("data-tab-group"), tBtn.getAttribute("data-tab-target"));
+      return;
+    }
+    var mBtn = e.target.closest("[data-mob-view]");
+    if (mBtn) {
+      window.switchMobileView(mBtn.getAttribute("data-mob-view"));
+      return;
+    }
+    var oBtn = e.target.closest("[data-open-modal]");
+    if (oBtn) {
+      window.openModal(oBtn.getAttribute("data-open-modal"));
+      return;
+    }
+    var cBtn = e.target.closest("[data-close-modal]");
+    if (cBtn) {
+      window.closeModal(cBtn.getAttribute("data-close-modal"));
+      return;
+    }
+    if (e.target.classList && e.target.classList.contains("modal-bg") && e.target.id !== "confirmModal") {
+      e.target.classList.remove("open");
+    }
+  });
+})();
+</script>
+
+<!-- ==================== SCRIPT 2: MAIN CLINICAL APPLICATION ==================== -->
+<script id="app-main">
+// ==================== 1. 40 CLASSIC RUBRICS (S / K / B) ====================
+const DEFAULT_RUBRICS = [
+  { source:"S", chapter:"MIND", rubric:"MIND - ANXIETY - health; about", remedies:{ Ars:3, Calc:3, "Kali-ar":3, "Nit-ac":3, Phos:3, Ign:2, Lyc:2, "Nux-v":2, Puls:1 } },
+  { source:"S", chapter:"MIND", rubric:"MIND - RESTLESSNESS - night - midnight, after", remedies:{ Ars:3, "Rhus-t":3, Acon:2, "Kali-c":2, Sulph:1 } },
+  { source:"S", chapter:"MIND", rubric:"MIND - WEEPING - consolation - agg.", remedies:{ "Nat-m":3, Sep:3, Ign:2, Sil:2, Plat:2 } },
+  { source:"K", chapter:"MIND", rubric:"MIND - WEEPING - consolation - amel.", remedies:{ Puls:3, Phos:2, Lyc:1 } },
+  { source:"S", chapter:"MIND", rubric:"MIND - ANGER - contradiction; from", remedies:{ Lyc:3, "Nux-v":3, Aur:3, Bry:2, Cham:2, Ign:2, Sep:2 } },
+  { source:"K", chapter:"MIND", rubric:"MIND - FEAR - alone, of being", remedies:{ Ars:3, Lyc:3, Phos:3, "Kali-c":3, Stram:3, Puls:2 } },
+  { source:"S", chapter:"MIND", rubric:"MIND - ANTICIPATION - complaints from", remedies:{ "Arg-n":3, Gels:3, Lyc:2, Sil:2, Ars:1 } },
+  { source:"S", chapter:"MIND", rubric:"MIND - IRRITABILITY - morning", remedies:{ "Nux-v":3, Lyc:3, Bry:2, Sulph:2, Cham:2 } },
+  { source:"K", chapter:"HEAD", rubric:"HEAD - PAIN - sun; from exposure to", remedies:{ Glon:3, Bell:3, "Nat-m":3, Lach:2, Puls:2, Gels:1 } },
+  { source:"B", chapter:"HEAD", rubric:"HEAD - PAIN - motion - agg.", remedies:{ Bry:3, Bell:3, "Nux-v":3, Spig:3, Chin:2, "Nat-m":2, Sil:2 } },
+  { source:"S", chapter:"HEAD", rubric:"HEAD - PAIN - occiput - extending to forehead", remedies:{ Gels:3, Sil:3, Sang:2, Spig:2, "Carb-v":1 } },
+  { source:"K", chapter:"HEAD", rubric:"HEAD - PAIN - pulsating, throbbing", remedies:{ Bell:3, Glon:3, Ferr:2, "Nat-m":2, Lach:2 } },
+  { source:"S", chapter:"STOMACH", rubric:"STOMACH - THIRST - small quantities, for - often", remedies:{ Ars:3, Chin:2, Lyc:2, "Rhus-t":2, Sulph:1 } },
+  { source:"K", chapter:"STOMACH", rubric:"STOMACH - THIRST - large quantities, for - long intervals", remedies:{ Bry:3, Sulph:2, Verat:2, "Nat-m":2, Phos:1 } },
+  { source:"B", chapter:"STOMACH", rubric:"STOMACH - THIRSTLESS", remedies:{ Puls:3, Gels:3, Apis:3, Ip:2, Sep:2 } },
+  { source:"S", chapter:"STOMACH", rubric:"STOMACH - NAUSEA - persistent, clean tongue", remedies:{ Ip:3, Colch:2, Sep:2, Ars:2 } },
+  { source:"S", chapter:"STOMACH", rubric:"STOMACH - HEARTBURN - night, lying down", remedies:{ Rob:3, "Nat-p":3, "Nux-v":2, "Carb-v":2, Puls:2 } },
+  { source:"K", chapter:"STOMACH", rubric:"STOMACH - DISTENSION - eating a little, after", remedies:{ Lyc:3, Chin:3, "Carb-v":3, "Nux-v":2 } },
+  { source:"S", chapter:"RESPIRATORY", rubric:"RESPIRATORY - CORYZA - acrid discharge, bland tears", remedies:{ "All-c":3, Ars:3, Merc:2, "Nux-v":2 } },
+  { source:"S", chapter:"RESPIRATORY", rubric:"RESPIRATORY - COUGH - dry, barking, croupy", remedies:{ Spong:3, Acon:3, Hep:3, Dros:2, Bry:2 } },
+  { source:"K", chapter:"RESPIRATORY", rubric:"RESPIRATORY - COUGH - rattling mucus in chest", remedies:{ "Ant-t":3, Ip:3, Puls:2, "Kali-bi":2, Hep:2 } },
+  { source:"S", chapter:"RESPIRATORY", rubric:"RESPIRATORY - ASTHMA - midnight, after", remedies:{ Ars:3, "Kali-c":3, Lach:2, "Nux-v":2, Ip:2 } },
+  { source:"B", chapter:"RESPIRATORY", rubric:"RESPIRATORY - DIFFICULT - fanned, wants to be", remedies:{ "Carb-v":3, Apis:2, Lach:2, Puls:2 } },
+  { source:"S", chapter:"RESPIRATORY", rubric:"RESPIRATORY - THROAT - splinter-like pain", remedies:{ Hep:3, "Arg-n":3, "Nit-ac":3, Sil:2 } },
+  { source:"S", chapter:"FEVER", rubric:"FEVER - CHILLINESS - uncovering, from", remedies:{ "Nux-v":3, Hep:3, "Rhus-t":3, Ars:2, Sil:2 } },
+  { source:"K", chapter:"FEVER", rubric:"FEVER - HEAT - sudden, dry, burning, violent", remedies:{ Acon:3, Bell:3, Bry:3, Ars:2, Sulph:2 } },
+  { source:"S", chapter:"FEVER", rubric:"FEVER - BONES - aching as if broken", remedies:{ "Eup-per":3, Bry:2, "Rhus-t":2, Gels:2, Arn:2 } },
+  { source:"S", chapter:"FEVER", rubric:"FEVER - PERSPIRATION - profuse, no relief", remedies:{ Merc:3, Hep:2, Chin:2, Verat:2 } },
+  { source:"S", chapter:"SKIN", rubric:"SKIN - ITCHING - warmth of bed, agg.", remedies:{ Sulph:3, Merc:3, Puls:3, "Rhus-t":2 } },
+  { source:"K", chapter:"SKIN", rubric:"SKIN - ERUPTIONS - vesicular, burning", remedies:{ "Rhus-t":3, Canth:3, Ars:2, Sep:2, Sulph:2 } },
+  { source:"S", chapter:"SKIN", rubric:"SKIN - URTICARIA - stinging, rosy-red edema", remedies:{ Apis:3, "Urt-u":3, "Rhus-t":2, Sulph:1 } },
+  { source:"K", chapter:"SLEEP", rubric:"SLEEP - SLEEPLESSNESS - thoughts, activity of", remedies:{ Coff:3, "Nux-v":3, Calc:2, Puls:2, Sulph:2, Lyc:2 } },
+  { source:"S", chapter:"SLEEP", rubric:"SLEEP - WAKING - 3 a.m.", remedies:{ "Kali-c":3, "Nux-v":3, Ars:2, Sep:2 } },
+  { source:"B", chapter:"GENERALS", rubric:"GENERALS - COLD - agg.", remedies:{ Ars:3, Hep:3, "Nux-v":3, "Rhus-t":3, Sil:3, Calc:3, "Kali-c":3 } },
+  { source:"B", chapter:"GENERALS", rubric:"GENERALS - WARM - agg.", remedies:{ Puls:3, Sulph:3, Apis:3, Lach:3, "Nat-m":2 } },
+  { source:"B", chapter:"GENERALS", rubric:"GENERALS - MOTION - amel.", remedies:{ "Rhus-t":3, Puls:3, Lyc:2, Sep:2 } },
+  { source:"B", chapter:"GENERALS", rubric:"GENERALS - MOTION - agg.", remedies:{ Bry:3, Bell:3, Coloc:2, Led:2, Arn:2 } },
+  { source:"B", chapter:"GENERALS", rubric:"GENERALS - PRESSURE - hard, amel.", remedies:{ Bry:3, Coloc:3, "Mag-p":3, Chin:3, Puls:2 } },
+  { source:"S", chapter:"GENERALS", rubric:"GENERALS - FOOD - sweets, desire", remedies:{ "Arg-n":3, Lyc:3, Sulph:3, Calc:2, Chin:2 } },
+  { source:"S", chapter:"GENERALS", rubric:"GENERALS - FOOD - salt, desire", remedies:{ "Nat-m":3, Phos:3, "Carb-v":2, "Nit-ac":2 } }
+];
+
+// ==================== 2. 30 BUILT-IN MATERIA MEDICA REMEDIES ====================
+const BUILTIN_MM = {
+  Acon:{ name:"Aconitum Napellus", kingdom:"Plant", miasm:"Psora", thermal:"Chilly", thirst:"Intense cold water", mind:"Sudden panic, fear of death, restless", keynotes:"Sudden violent onset after dry cold wind or fright; dry hot skin, bounding pulse.", modalities:"Agg: Night, cold wind. Amel: Open air.", rel:"Comp: Coff, Sulph | Follows: Bry, Bell" },
+  Apis:{ name:"Apis Mellifica", kingdom:"Animal", miasm:"Sycosis", thermal:"Hot", thirst:"Thirstless", mind:"Busy, restless, jealous, awkward", keynotes:"Stinging burning pains, rosy-red puffy edema, bag-like lower lids, scanty urine.", modalities:"Agg: Heat, touch, 4-6 PM. Amel: Cold packs, open air.", rel:"Comp: Nat-m | Inimical: Rhus-t" },
+  "Arg-n":{ name:"Argentum Nitricum", kingdom:"Mineral", miasm:"Sycosis", thermal:"Hot", thirst:"Craves sweets/cold", mind:"Hurried, anticipatory anxiety, fear of heights", keynotes:"Splinter-like throat pain, loud belching, diarrhea from anticipation.", modalities:"Agg: Warmth, sweets, closed spaces. Amel: Cool air, pressure.", rel:"Comp: Nat-m, Gels" },
+  Arn:{ name:"Arnica Montana", kingdom:"Plant", miasm:"Psora", thermal:"Chilly", thirst:"Moderate", mind:"Says 'I am well', fears touch", keynotes:"Chief blunt trauma/bruise/sprain remedy; sore bruised feeling, bed feels too hard.", modalities:"Agg: Touch, jar, motion. Amel: Lying down.", rel:"Comp: Acon, Ip | Follows: Rhus-t, Hyper" },
+  Ars:{ name:"Arsenicum Album", kingdom:"Mineral", miasm:"Syphilis", thermal:"Very Chilly", thirst:"Small sips often (warm)", mind:"Extreme restlessness, health/death anxiety, fastidious", keynotes:"Burning pains relieved by HEAT; great prostration; worse 1-3 AM.", modalities:"Agg: 1-3 AM, cold. Amel: Heat, warm drinks.", rel:"Comp: Phos, Carb-v | Follows: Lach, Verat" },
+  Bell:{ name:"Belladonna", kingdom:"Plant", miasm:"Psora", thermal:"Chilly", thirst:"Thirstless / lemonade", mind:"Violent delirium, oversensitive", keynotes:"Sudden violent onset; redness, radiating heat, throbbing; right-sided; hot head, cold feet.", modalities:"Agg: Light, noise, jar, touch, 3 PM. Amel: Dark quiet room.", rel:"Comp: Calc | Follows: Acon, Merc" },
+  Bry:{ name:"Bryonia Alba", kingdom:"Plant", miasm:"Psora", thermal:"Hot", thirst:"Large quantities, long intervals", mind:"Irritable, wants to be left alone, talks of business", keynotes:"Stitching pains worse slightest motion; extreme dryness; hard dry stools.", modalities:"Agg: Motion, warmth, touch. Amel: Absolute rest, firm pressure.", rel:"Comp: Rhus-t | Follows: Acon, Bell" },
+  Calc:{ name:"Calcarea Carbonica", kingdom:"Mineral", miasm:"Psora", thermal:"Very Chilly", thirst:"Cold drinks, craves eggs", mind:"Fearful, slow, obstinate, health anxiety", keynotes:"Sour head sweat in sleep, cold damp feet, easily fatigued ascending.", modalities:"Agg: Cold wet, exertion. Amel: Dry climate.", rel:"Comp: Bell, Rhus-t, Lyc" },
+  Canth:{ name:"Cantharis Vesicatoria", kingdom:"Animal", miasm:"Sycosis", thermal:"Chilly", thirst:"Burning thirst, dreads fluids", mind:"Furious restlessness, manic", keynotes:"Violent scalding burning urination, constant urging, few bloody drops; severe burns/blisters.", modalities:"Agg: Urinating, touch. Amel: Warmth, rest.", rel:"Comp: Apis, Merc" },
+  "Carb-v":{ name:"Carbo Vegetabilis", kingdom:"Mineral", miasm:"Psora", thermal:"Chilly (wants air)", thirst:"Cold sips", mind:"Sluggish, indifferent, faint", keynotes:"Corpse reviver: icy coldness, air hunger, wants to be fanned hard; upper gas better belching.", modalities:"Agg: Evening, rich food. Amel: Fanning, belching.", rel:"Comp: Kali-c | Follows: Ars, Chin" },
+  Cham:{ name:"Chamomilla", kingdom:"Plant", miasm:"Psora", thermal:"Hot", thirst:"Cold water", mind:"Frantically irritable, oversensitive to pain", keynotes:"Dentition/earache/toothache; one cheek red & hot, other pale; quiet only when carried.", modalities:"Agg: Heat, night, anger. Amel: Being carried.", rel:"Comp: Bell | Inimical: Zinc" },
+  Chin:{ name:"China Officinalis", kingdom:"Plant", miasm:"Psora", thermal:"Chilly", thirst:"Before/after chill", mind:"Oversensitive to noise/touch, apathetic", keynotes:"Debility from loss of vital fluids; whole abdomen drum-tight with gas NOT better belching.", modalities:"Agg: Light touch, drafts, alternate days. Amel: Hard pressure.", rel:"Comp: Ferr | Follows: Ars, Carb-v" },
+  Coloc:{ name:"Colocynthis", kingdom:"Plant", miasm:"Psora", thermal:"Chilly", thirst:"Moderate", mind:"Anger, indignation, mortification", keynotes:"Agonizing griping colic or left sciatica forcing patient to BEND DOUBLE & press hard.", modalities:"Agg: Anger, eating. Amel: Bending double, hard pressure, heat.", rel:"Comp: Merc, Mag-p" },
+  "Eup-per":{ name:"Eupatorium Perfoliatum", kingdom:"Plant", miasm:"Psora", thermal:"Chilly", thirst:"Cold water before chill", mind:"Restless, moaning with pain", keynotes:"Breakbone dengue-like fever: deep aching in bones as if broken; chill 7-9 AM; sore eyeballs.", modalities:"Agg: 7-9 AM, motion. Amel: Vomiting bile, conversation.", rel:"Comp: Nat-m, Bry" },
+  Gels:{ name:"Gelsemium Sempervirens", kingdom:"Plant", miasm:"Psora", thermal:"Chilly", thirst:"Thirstless", mind:"Anticipatory anxiety, stage fright, dull", keynotes:"3 Ds: Dizziness, Drowsiness, Drooping eyelids; trembling weakness; chills up back.", modalities:"Agg: Damp, bad news, 10 AM. Amel: Profuse urination, open air.", rel:"Comp: Arg-n | Follows: Bapt" },
+  Hep:{ name:"Hepar Sulphuris", kingdom:"Mineral", miasm:"Psora", thermal:"Extremely Chilly", thirst:"Moderate", mind:"Oversensitive, hasty, irritable", keynotes:"Splinter-like pains; extreme sensitivity to cold drafts & touch; promotes suppuration.", modalities:"Agg: Slightest cold draft, touch, night. Amel: Warmth, wrapping up.", rel:"Comp: Calend | Follows: Bell, Merc" },
+  Ign:{ name:"Ignatia Amara", kingdom:"Plant", miasm:"Psora", thermal:"Chilly", thirst:"During chill", mind:"Acute grief, sighing, contradictory moods", keynotes:"Paradoxical symptoms (throat better swallowing solids); lump in throat (globus).", modalities:"Agg: Grief, consolation, coffee. Amel: Warmth, eating.", rel:"Comp: Nat-m | Inimical: Nux-v" },
+  Ip:{ name:"Ipecacuanha", kingdom:"Plant", miasm:"Psora", thermal:"Hot", thirst:"Thirstless", mind:"Irritable, hard to please", keynotes:"Persistent deathly NAUSEA not relieved by vomiting + CLEAN tongue; bright red bleeding; wheezing.", modalities:"Agg: Warm moist air, lying down. Amel: Open air.", rel:"Comp: Cupr, Ant-t" },
+  "Kali-bi":{ name:"Kali Bichromicum", kingdom:"Mineral", miasm:"Sycosis", thermal:"Chilly", thirst:"Averse to water", mind:"Routine-bound, gloomy", keynotes:"Thick, tough, ROPEY stringy yellow-green mucus; pain in small spots at root of nose.", modalities:"Agg: Cold damp, 2-3 AM. Amel: Heat, motion.", rel:"Comp: Ars, Puls" },
+  Lach:{ name:"Lachesis Mutus", kingdom:"Animal", miasm:"Syphilis", thermal:"Hot", thirst:"Variable", mind:"Loquacious, jealous, suspicious", keynotes:"Left-sided (left to right); intolerant of tight neckwear; always worse AFTER SLEEP.", modalities:"Agg: After sleep, heat, left side. Amel: Discharges, open air.", rel:"Comp: Hep, Lyc | Inimical: Sep" },
+  Lyc:{ name:"Lycopodium Clavatum", kingdom:"Plant", miasm:"Psora", thermal:"Hot (wants warm drinks)", thirst:"Warm drinks", mind:"Lack of self-confidence, dictatorial at home", keynotes:"Right-sided (right to left); bloating after small meals; worse 4-8 PM; desires sweets; red sand.", modalities:"Agg: 4-8 PM, warm room. Amel: Warm drinks, open air.", rel:"Comp: Iod, Chel | Follows: Calc, Sulph" },
+  Merc:{ name:"Mercurius Solubilis", kingdom:"Mineral", miasm:"Syphilis", thermal:"Human thermometer", thirst:"Intense despite moist mouth", mind:"Hurried, restless, suspicious", keynotes:"Profuse offensive salivation & sweat without relief; flabby indented tongue; worse night.", modalities:"Agg: Night, warmth of bed, damp. Amel: Moderate temp.", rel:"Comp: Bad | Inimical: Sil" },
+  "Nat-m":{ name:"Natrum Muriaticum", kingdom:"Mineral", miasm:"Psora", thermal:"Hot", thirst:"Great thirst", mind:"Reserved, silent grief, consolation agg.", keynotes:"Craves salt; hammering sun headaches; mapped tongue; crack in middle of lower lip.", modalities:"Agg: Sun, 10-11 AM, consolation. Amel: Open air, cold bath.", rel:"Comp: Apis, Sep, Ign" },
+  "Nux-v":{ name:"Nux Vomica", kingdom:"Plant", miasm:"Psora", thermal:"Very Chilly", thirst:"Craves stimulants", mind:"Irritable, impatient, workaholic, angry", keynotes:"Ineffectual urging for stool; gastric/piles from spices, coffee, late nights; wakes 3-4 AM.", modalities:"Agg: Morning, cold dry air, spices. Amel: Warmth, nap.", rel:"Comp: Sulph, Sep | Inimical: Zinc" },
+  Phos:{ name:"Phosphorus", kingdom:"Mineral", miasm:"Tubercular", thermal:"Chilly (craves ice)", thirst:"Ice-cold water", mind:"Sympathetic, affectionate, fears dark/storms/alone", keynotes:"Bright-red bleeding tendency; burning between scapulae; evening hoarseness.", modalities:"Agg: Twilight, left side, storms. Amel: Cold drinks, sleep.", rel:"Comp: Ars, Carb-v | Inimical: Caust" },
+  Puls:{ name:"Pulsatilla Nigricans", kingdom:"Plant", miasm:"Psora", thermal:"Hot", thirst:"Thirstless", mind:"Mild, gentle, weepy, craves sympathy", keynotes:"Changeable symptoms; thick bland yellow-green discharges; worse rich food & warm room.", modalities:"Agg: Warm room, evening, fats. Amel: Cool open air, gentle motion.", rel:"Comp: Kali-m, Lyc, Sil" },
+  "Rhus-t":{ name:"Rhus Toxicodendron", kingdom:"Plant", miasm:"Psora", thermal:"Chilly", thirst:"Cold water/milk", mind:"Restless at night, cannot stay in bed", keynotes:"Rusty-gate stiffness: worse first motion, better continued motion; red tongue tip; vesicles.", modalities:"Agg: Cold wet, rest, first motion. Amel: Continued motion, heat.", rel:"Comp: Bry, Calc-f | Inimical: Apis" },
+  Sep:{ name:"Sepia Officinalis", kingdom:"Animal", miasm:"Sycosis", thermal:"Chilly", thirst:"Often thirstless", mind:"Indifferent to loved ones, irritable, consolation agg.", keynotes:"Pelvic bearing-down (crosses legs); yellow nose saddle; nausea at food smell; better exercise.", modalities:"Agg: Cold air, before menses. Amel: Vigorous exercise, warmth.", rel:"Comp: Nat-m, Nux-v | Inimical: Lach" },
+  Sil:{ name:"Silicea Terra", kingdom:"Mineral", miasm:"Psora", thermal:"Very Chilly", thirst:"Moderate", mind:"Yielding yet obstinate, lack of grit", keynotes:"Expels foreign bodies/pus; offensive foot sweat; cold head; bashful stool.", modalities:"Agg: Cold, drafts, damp. Amel: Warmth, wrapping head.", rel:"Comp: Thuj, Puls | Inimical: Merc" },
+  Sulph:{ name:"Sulphur", kingdom:"Mineral", miasm:"Psora", thermal:"Very Hot", thirst:"Great thirst, little appetite", mind:"Philosophical, untidy, egoistic, lazy", keynotes:"Burning palms/soles (uncovers feet) & vertex; worse standing & bathing; 11 AM empty stomach.", modalities:"Agg: Bathing, warmth of bed, standing. Amel: Open air, dry warmth.", rel:"Comp: Aloe, Psor, Nux-v" }
+};
+
+// ==================== 3. 32 COMMON INDIAN ACUTE CONDITIONS ====================
+const ACUTE_CATS = ["All","Fever/Infection","Respiratory/ENT","GI/Liver","Pain/Ortho/Trauma","Skin/Allergy","Urinary/Female","Mind/Pediatric"];
+const BUILTIN_ACUTE = [
+  { id:"a1", t:"Viral Fever & Flu", c:"Fever/Infection", q:["fever","heat"], r:[["Acon","30C","4 pills q3h","Sudden onset after cold wind; dry hot skin, panic, high thirst."],["Bell","30C","4 pills q3h","High fever, red face, throbbing head, hot head with cold feet."],["Gels","30C","4 pills q4h","Slow onset, 3 Ds (dull, dizzy, drowsy), chills up back, thirstless."]] },
+  { id:"a2", t:"Dengue / Breakbone Fever", c:"Fever/Infection", q:["bones","fever"], r:[["Eup-per","30C","4 pills q4h","Severe deep aching in bones as if broken; chill 7-9 AM; sore eyeballs."],["Rhus-t","30C","4 pills q4h","Severe bodyache & restlessness, better moving about & warmth."],["Bry","30C","4 pills q4h","Intense joint/muscle pain worse slightest motion, large thirst."]] },
+  { id:"a3", t:"Malaria / Intermittent Fever", c:"Fever/Infection", q:["chilliness","fever"], r:[["Chin","30C","4 pills q4h","Periodic chill every alternate day; drenching sweat, debility."],["Nat-m","30C","4 pills q4h","Chill 10-11 AM, hammering headache, fever blisters on lips."],["Ars","30C","4 pills q4h","Irregular chill/heat worse 1-3 AM, small warm sips, anxious."]] },
+  { id:"a4", t:"Acute Cold & Coryza", c:"Respiratory/ENT", q:["coryza","cold"], r:[["All-c","30C","4 pills q3h","Watery ACRID nasal discharge (burns lip) + BLAND tears; better cool air."],["Ars","30C","4 pills q4h","Thin burning watery discharge, chilly, restless, better warmth."],["Nux-v","30C","4 pills TDS","Fluent by day, stuffed nose at night; very chilly & irritable."]] },
+  { id:"a5", t:"Allergic Rhinitis & Sneezing", c:"Respiratory/ENT", q:["coryza","warm"], r:[["All-c","30C","4 pills q4h","Violent sneezing in warm room, acrid watery nose, better open air."],["Ars","30C","4 pills TDS","Thin burning discharge, wheezing, worse cold & midnight."],["Puls","30C","4 pills TDS","Thick bland yellow-green mucus, worse indoors, thirstless."]] },
+  { id:"a6", t:"Dry & Croupy Cough", c:"Respiratory/ENT", q:["cough","barking"], r:[["Spong","30C","4 pills q3h","Dry hollow barking saw-like croupy cough before midnight; better warm drinks."],["Bry","30C","4 pills q4h","Hard dry painful cough, holds chest, worse motion & warm room."],["Hep","30C","4 pills q4h","Croupy choking cough from slightest cold draft or uncovering."]] },
+  { id:"a7", t:"Wet / Rattling Cough & Bronchitis", c:"Respiratory/ENT", q:["rattling","cough"], r:[["Ant-t","30C","4 pills q4h","Loud coarse rattling mucus in chest, too weak to expectorate; drowsy."],["Ip","30C","4 pills q4h","Suffocative rattling cough with persistent nausea & clean tongue."],["Puls","30C","4 pills TDS","Loose yellow-green mucus in morning, dry at night, better open air."]] },
+  { id:"a8", t:"Acute Tonsillitis & Pharyngitis", c:"Respiratory/ENT", q:["throat","splinter"], r:[["Bell","30C","4 pills q3h","Bright red swollen right tonsil, sudden high fever, throbbing."],["Hep","30C","4 pills q4h","Splinter-like pain shooting to ears, very chilly, worse cold drafts."],["Merc","30C","4 pills q4h","Ulcerated tonsils, profuse offensive salivation, worse night."]] },
+  { id:"a9", t:"Acute Sinusitis", c:"Respiratory/ENT", q:["coryza","head"], r:[["Kali-bi","30C","4 pills TDS","Pressure/pain at root of nose, thick ropy stringy yellow-green plugs."],["Puls","30C","4 pills TDS","Thick bland yellow-green discharge, worse warm room, better open air."],["Hep","30C","4 pills q4h","Tender painful sinuses with offensive pus, worse cold air."]] },
+  { id:"a10", t:"Acute Acidity & GERD", c:"GI/Liver", q:["heartburn","stomach"], r:[["Rob","30C","4 pills BD/HS","Intense sour eructations & acid vomiting setting teeth on edge; worse night lying."],["Nat-p","6X","4 tabs TDS","Hyperacidity after fats/sugar; creamy golden-yellow back of tongue."],["Nux-v","30C","4 pills BD/HS","After spicy food, coffee, or late nights; weight in stomach."]] },
+  { id:"a11", t:"Acute Diarrhea / Gastroenteritis", c:"GI/Liver", q:["thirst","stomach"], r:[["Ars","30C","4 pills q2-3h","Burning diarrhea + vomiting, great prostration, small warm sips, restless."],["Podo","30C","4 pills q3h","Profuse painless gushing offensive watery yellow stools 4-5 AM."],["Verat","30C","4 pills q2-3h","Violent vomiting + watery diarrhea, cramps, icy coldness, cold forehead sweat."]] },
+  { id:"a12", t:"Food Poisoning", c:"GI/Liver", q:["nausea","thirst"], r:[["Ars","30C","4 pills q2h","Chief food poisoning remedy: vomiting + diarrhea, burning, anxious, weak."],["Carb-v","30C","4 pills q3h","Spoiled food, massive gas, collapse, wants to be fanned."],["Puls","30C","4 pills q3h","After rich, fatty, stale pastry or ice cream; nausea, thirstless."]] },
+  { id:"a13", t:"Abdominal Colic & Gas", c:"GI/Liver", q:["distension","pressure"], r:[["Coloc","30C","4 pills q2-3h","Agonizing griping colic better BENDING DOUBLE & hard pressure; after anger."],["Mag-p","6X","4 tabs warm water","Cramping spasmodic colic relieved by hot water bottle & pressure."],["Lyc","30C","4 pills TDS","Lower abdominal bloating after few mouthfuls, worse 4-8 PM."]] },
+  { id:"a14", t:"Acute Constipation", c:"GI/Liver", q:["irritability","thirst"], r:[["Nux-v","30C","4 pills BD/HS","Constant ineffectual urging ('never-get-done'); sedentary/spicy food."],["Bry","30C","4 pills TDS","Hard, dry, large dark stools as if burnt; dry mouth, large thirst."],["Sil","30C","4 pills BD","Bashful stool recedes after partial expulsion; chilly."]] },
+  { id:"a15", t:"Migraine & Sun Headache", c:"Pain/Ortho/Trauma", q:["head","sun"], r:[["Bell","30C","4 pills q3h","Violent throbbing right-sided headache, red face, worse light/noise/jar."],["Nat-m","30C","4 pills q4h","Hammering headache sunrise to sunset; blinding visual aura."],["Bry","30C","4 pills q4h","Bursting frontal headache worse slightest eye/head motion; better pressure."]] },
+  { id:"a16", t:"Toothache & Dental Abscess", c:"Pain/Ortho/Trauma", q:["cold","heat"], r:[["Cham","30C","4 pills q3h","Unbearable frantic toothache worse warm drinks & night in bed."],["Merc","30C","4 pills q4h","Decayed teeth, swollen gums, profuse salivation, worse night."],["Hep","30C","4 pills q4h","Dental abscess/gumboil with splinter-like throbbing, worse cold air."]] },
+  { id:"a17", t:"Acute Earache (Otitis Media)", c:"Respiratory/ENT", q:["consolation","heat"], r:[["Bell","30C","4 pills q3h","Sudden violent right-sided throbbing earache with high fever."],["Cham","30C","4 pills q3h","Child screams with earache, one cheek red, quiet only when carried."],["Puls","30C","4 pills q4h","Earache worse at night in warm bed, thick yellow discharge, tearful."]] },
+  { id:"a18", t:"Blunt Injury & Sprain", c:"Pain/Ortho/Trauma", q:["motion","cold"], r:[["Arn","200C","4 pills q4h (3d)","Blunt trauma, bruises, falls, shock, sore bruised muscles."],["Rhus-t","30C","4 pills q4h","Sprains from overlifting; stiff first motion, better continued motion & heat."],["Ruta","30C","4 pills TDS","Sprained wrists/ankles, bruised periosteum/shins, tendon strain."]] },
+  { id:"a19", t:"Cuts, Lacerations & Burns", c:"Pain/Ortho/Trauma", q:["vesicular","warm"], r:[["Canth","30C","4 pills q2-3h","Severe burns & scalds with raw burning pain and blistering."],["Calend","30C","4 pills TDS","Open lacerated cuts & raw burns; prevents pus & speeds clean healing."],["Hyper","30C","4 pills q4h","Crushed fingertips, puncture/nerve wounds with shooting pains upward."]] },
+  { id:"a20", t:"Acute Backache & Sciatica", c:"Pain/Ortho/Trauma", q:["motion","cold"], r:[["Rhus-t","30C","4 pills q4h","Stiff back worse rising from seat & cold damp; better continued motion & heat."],["Bry","30C","4 pills q4h","Sharp stitching backache worse slightest movement; better lying flat."],["Coloc","30C","4 pills q4h","Left-sided cramping sciatica shooting down leg; better pressure & warmth."]] },
+  { id:"a21", t:"Urticaria (Hives) & Allergic Rash", c:"Skin/Allergy", q:["urticaria","warm"], r:[["Apis","30C","4 pills q2-3h","Rosy-red puffy hives/bee stings with stinging burning; better cold packs."],["Urt-u","30C","4 pills q3h","Raised red blotches with violent nettle-like stinging itching."],["Rhus-t","30C","4 pills q4h","Vesicular itching hives worse cold damp & night, better hot water."]] },
+  { id:"a22", t:"Herpes Zoster (Shingles)", c:"Skin/Allergy", q:["vesicular","itching"], r:[["Rhus-t","30C","4 pills q4h","Clusters of burning itching vesicles on red base; restless, better hot bath."],["Ran-b","30C","4 pills q4h","Bluish shingles vesicles with intense stitching intercostal nerve pain."],["Ars","30C","4 pills q4h","Intense burning like fire, worse 1-3 AM, relieved by hot applications."]] },
+  { id:"a23", t:"Acute Boils & Abscess", c:"Skin/Allergy", q:["splinter","cold"], r:[["Bell","30C","4 pills q3h","Early stage before pus: bright red, hot, throbbing, shiny swollen boil."],["Hep","30C","4 pills q4h","Exquisitely tender to touch with splinter pain; hastens drainage."],["Sil","30C","4 pills BD","Slow-healing draining abscess, expels splinters/core; chilly."]] },
+  { id:"a24", t:"Acute UTI / Burning Urine", c:"Urinary/Female", q:["thirstless","warm"], r:[["Canth","30C","4 pills q2-3h","Intolerable constant urging; passes few scalding burning bloody drops."],["Sars","30C","4 pills q4h","Excruciating pain AT THE CONCLUSION of urination; white sand."],["Apis","30C","4 pills q4h","Stinging burning scanty urine, worse heat, thirstless."]] },
+  { id:"a25", t:"Renal Colic / Kidney Stone", c:"Urinary/Female", q:["warm","motion"], r:[["Berb","30C","4 pills q2-3h","Left-sided renal colic with radiating stitching pains down to bladder/thighs."],["Lyc","30C","4 pills q3h","Right-sided renal colic, red sand in urine, bloating, worse 4-8 PM."],["Sars","30C","4 pills q3h","Right-sided kidney stone pain with severe burning at end of urination."]] },
+  { id:"a26", t:"Bleeding / Painful Piles", c:"Urinary/Female", q:["irritability","warm"], r:[["Aloe","30C","4 pills TDS","Protruding grape-like bluish piles with burning, better cold water."],["Ham","30C","4 pills q4h","Profuse dark passive bleeding piles with extreme bruised soreness."],["Nux-v","30C","4 pills BD/HS","Itching blind/bleeding piles with constant ineffectual urging."]] },
+  { id:"a27", t:"Dysmenorrhea (Period Cramps)", c:"Urinary/Female", q:["pressure","warm"], r:[["Mag-p","6X","4 tabs warm water","Spasmodic cramping period pain markedly better hot water bottle & doubling up."],["Coloc","30C","4 pills q3h","Griping twisting pelvic cramps better hard pressure & bending double."],["Puls","30C","4 pills q4h","Scanty delayed flow, tearful, craves comfort, better cool open air."]] },
+  { id:"a28", t:"Acute Conjunctivitis (Red Eye)", c:"Respiratory/ENT", q:["warm","coryza"], r:[["Euphr","30C","4 pills q4h","Profuse burning ACRID tears, red swollen lids, constant blinking."],["Puls","30C","4 pills q4h","Thick bland yellow-green discharge sticking lids together in morning."],["Apis","30C","4 pills q4h","Puffy rosy-red bag-like swelling of eyelids with stinging, better cold."]] },
+  { id:"a29", t:"Acute Anxiety & Panic Attack", c:"Mind/Pediatric", q:["anxiety","anticipation"], r:[["Acon","200C","4 pills SOS","Sudden intense panic attack with fear of death, palpitations after fright."],["Arg-n","30C","4 pills q4h","Hurried impulsive anticipatory anxiety before exams/flights with diarrhea."],["Gels","30C","4 pills q4h","Stage fright / exam funk: mind goes blank, trembling weakness, dull."]] },
+  { id:"a30", t:"Motion Sickness / Travel Nausea", c:"GI/Liver", q:["nausea","fanned"], r:[["Cocc","30C","4 pills before travel","Classic car/sea/air sickness with vertigo & nausea at smell of food."],["Tab","30C","4 pills q2h","Deathly pale nausea with icy cold sweat; better cool air & uncovering belly."],["Ip","30C","4 pills q3h","Constant unrelenting nausea not relieved by vomiting; clean tongue."]] },
+  { id:"a31", t:"Infant Dentition & Colic", c:"Mind/Pediatric", q:["anger","pressure"], r:[["Cham","30C","4 pills q3h","Teething infant: frantic crying, one cheek red, green stools, better carried."],["Coloc","30C","4 pills q3h","Infant colic: draws knees up to chest screaming; better warm pressure."],["Calc","30C","4 pills BD","Delayed difficult teething with sour head sweat during sleep."]] },
+  { id:"a32", t:"Heatstroke & Sunstroke", c:"Mind/Pediatric", q:["sun","pulsating"], r:[["Glon","30C","4 pills q2-3h","Bursting surging throbbing headache with every heartbeat, red face."],["Bell","30C","4 pills q3h","Fiery red face, dilated pupils, sudden high dry heat, throbbing."],["Nat-m","30C","4 pills q3h","Hammering headache from sun exposure, great thirst, exhaustion."]] }
+];
+
+// ==================== 4. BOENNINGHAUSEN'S LSMC (45 ACUTE REMEDIES) ====================
+const LSMC_AXES = {
+  L:["Head/Eyes","Throat/Tonsils","Nose/Sinus","Chest/Lungs","Stomach/Abdomen","Urinary/Kidney","Joints/Back/Nerves","Skin/Mucous","Right-Sided","Left-Sided"],
+  S:["Burning","Stitching/Sharp","Throbbing/Bursting","Cramping/Griping","Sore/Bruised","Dry/Raw","Rattling/Mucus","Itching/Stinging","Splinter-like","Aching in Bones"],
+  M:["< Motion","> Motion","< Cold/Draft","> Warmth/Heat","< Heat/Sun","> Cold/Open Air","< Night/Midnight","< Damp/Wet","> Pressure/Bending Double","< Touch/Jar"],
+  C:["High Thirst (Large)","Sip Thirst","Thirstless","Restless/Anxious","Irritable/Angry","Drowsy/Dull","Weepy/Clingy","Nausea/Vomiting","Profuse Sweat","Sudden Violent Onset"]
+};
+// Compact format: [rem, pot, dose, key, L[], S[], M[], C[]]
+const LSMC_DB = [
+  ["Acon","30C","q3h","Sudden violent onset after dry cold wind/fright; panic.",["Head/Eyes","Chest/Lungs","Throat/Tonsils"],["Burning","Throbbing/Bursting","Dry/Raw"],["< Cold/Draft","< Night/Midnight","> Cold/Open Air"],["High Thirst (Large)","Restless/Anxious","Sudden Violent Onset"]],
+  ["Bell","30C","q3h","Sudden high heat, red face, throbbing; right-sided; worse jar.",["Head/Eyes","Throat/Tonsils","Skin/Mucous","Right-Sided"],["Throbbing/Bursting","Burning"],["< Touch/Jar","< Motion","< Heat/Sun"],["Sudden Violent Onset","Thirstless"]],
+  ["Bry","30C","q4h","Stitching pains worse slightest motion; better rest & pressure.",["Chest/Lungs","Head/Eyes","Joints/Back/Nerves","Right-Sided"],["Stitching/Sharp","Throbbing/Bursting","Dry/Raw"],["< Motion","< Heat/Sun","> Pressure/Bending Double","< Touch/Jar"],["High Thirst (Large)","Irritable/Angry"]],
+  ["Ars","30C","q3h","Burning pains better HEAT; worse 1-3 AM; small sips; restless.",["Stomach/Abdomen","Chest/Lungs","Nose/Sinus","Skin/Mucous"],["Burning","Dry/Raw"],["< Night/Midnight","< Cold/Draft","> Warmth/Heat"],["Sip Thirst","Restless/Anxious","Nausea/Vomiting"]],
+  ["Puls","30C","TDS","Mild weepy, thirstless, bland yellow-green mucus; better open air.",["Head/Eyes","Nose/Sinus","Chest/Lungs","Stomach/Abdomen"],["Rattling/Mucus","Sore/Bruised"],["< Heat/Sun","> Cold/Open Air","> Motion","< Night/Midnight"],["Thirstless","Weepy/Clingy"]],
+  ["Rhus-t","30C","q4h","Stiff worse first motion & cold damp; better continued motion & heat.",["Joints/Back/Nerves","Skin/Mucous"],["Sore/Bruised","Itching/Stinging","Burning"],["< Damp/Wet","< Cold/Draft","> Motion","> Warmth/Heat","< Night/Midnight"],["Restless/Anxious"]],
+  ["Nux-v","30C","BD","Chilly, irritable; gastric/piles/spasms from spices & late nights.",["Stomach/Abdomen","Nose/Sinus","Head/Eyes"],["Cramping/Griping","Burning"],["< Cold/Draft","> Warmth/Heat"],["Irritable/Angry","Nausea/Vomiting"]],
+  ["Gels","30C","q4h","3 Ds (dizzy, drowsy, drooping lids), trembling, chills up back.",["Head/Eyes","Joints/Back/Nerves"],["Sore/Bruised","Aching in Bones"],["< Damp/Wet","> Cold/Open Air"],["Thirstless","Drowsy/Dull"]],
+  ["Eup-per","30C","q4h","Breakbone dengue fever: deep bone aches, chill 7-9 AM.",["Joints/Back/Nerves","Head/Eyes"],["Aching in Bones","Sore/Bruised"],["< Motion","< Cold/Draft"],["High Thirst (Large)","Restless/Anxious","Nausea/Vomiting"]],
+  ["Hep","30C","q4h","Extremely chilly, oversensitive to cold draft/touch; splinter pains.",["Throat/Tonsils","Skin/Mucous","Chest/Lungs","Nose/Sinus"],["Splinter-like","Stitching/Sharp","Throbbing/Bursting"],["< Cold/Draft","< Touch/Jar","> Warmth/Heat","< Night/Midnight"],["Irritable/Angry","Profuse Sweat"]],
+  ["Merc","30C","q4h","Worse night & warmth of bed; profuse offensive salivation & sweat.",["Throat/Tonsils","Head/Eyes","Skin/Mucous"],["Dry/Raw","Burning"],["< Night/Midnight","< Heat/Sun","< Damp/Wet"],["High Thirst (Large)","Profuse Sweat"]],
+  ["Spong","30C","q3h","Dry hollow barking saw-like croupy cough; better warm drinks.",["Chest/Lungs","Throat/Tonsils"],["Dry/Raw","Burning"],["< Cold/Draft","< Night/Midnight","> Warmth/Heat"],["Restless/Anxious"]],
+  ["Dros","30C","q4h","Violent choking spasmodic cough after midnight on lying down.",["Chest/Lungs","Throat/Tonsils"],["Dry/Raw","Itching/Stinging"],["< Night/Midnight","> Cold/Open Air"],["Nausea/Vomiting"]],
+  ["Ant-t","30C","q4h","Loud coarse rattling mucus in chest, too weak to expectorate.",["Chest/Lungs"],["Rattling/Mucus"],["< Heat/Sun","< Damp/Wet","> Cold/Open Air"],["Drowsy/Dull","Thirstless","Profuse Sweat"]],
+  ["Ip","30C","q4h","Persistent deathly nausea + clean tongue; suffocative wheezing.",["Stomach/Abdomen","Chest/Lungs"],["Rattling/Mucus","Cramping/Griping"],["< Heat/Sun","> Cold/Open Air"],["Nausea/Vomiting","Thirstless"]],
+  ["All-c","30C","q3h","Watery ACRID nasal discharge + BLAND tears; better cool open air.",["Nose/Sinus","Head/Eyes"],["Burning","Dry/Raw"],["< Heat/Sun","> Cold/Open Air"],["High Thirst (Large)"]],
+  ["Euphr","30C","q4h","Profuse ACRID burning tears + BLAND nose; photophobia.",["Head/Eyes","Nose/Sinus"],["Burning","Itching/Stinging"],["< Heat/Sun","> Cold/Open Air"],["Thirstless"]],
+  ["Kali-bi","30C","TDS","Thick ropy stringy yellow-green mucus; pain at root of nose.",["Nose/Sinus","Chest/Lungs","Joints/Back/Nerves"],["Rattling/Mucus","Stitching/Sharp"],["< Cold/Draft","< Damp/Wet","> Warmth/Heat","> Motion"],["Irritable/Angry"]],
+  ["Apis","30C","q3h","Stinging burning rosy-red puffy edema; thirstless; better cold packs.",["Skin/Mucous","Head/Eyes","Urinary/Kidney","Right-Sided"],["Itching/Stinging","Burning"],["< Heat/Sun","< Touch/Jar","> Cold/Open Air"],["Thirstless","Restless/Anxious"]],
+  ["Canth","30C","q2-3h","Scalding burning urination, constant urging; severe burns/blisters.",["Urinary/Kidney","Skin/Mucous"],["Burning","Dry/Raw","Stitching/Sharp"],["< Touch/Jar","> Warmth/Heat"],["Restless/Anxious"]],
+  ["Berb","30C","q3h","Left-sided renal colic with radiating stitching pains; worse jar.",["Urinary/Kidney","Joints/Back/Nerves","Left-Sided"],["Stitching/Sharp","Burning","Sore/Bruised"],["< Motion","< Touch/Jar"],["Irritable/Angry"]],
+  ["Sars","30C","q3h","Excruciating pain at CONCLUSION of urination; right kidney stone.",["Urinary/Kidney","Right-Sided"],["Burning","Stitching/Sharp"],["< Damp/Wet","< Night/Midnight","> Warmth/Heat"],["Irritable/Angry"]],
+  ["Coloc","30C","q2-3h","Agonizing griping colic or left sciatica; better bending double.",["Stomach/Abdomen","Joints/Back/Nerves","Left-Sided"],["Cramping/Griping","Stitching/Sharp"],["> Pressure/Bending Double","> Warmth/Heat"],["Irritable/Angry"]],
+  ["Dios","30C","q3h","Twisting colic WORSE bending double, BETTER bending backward.",["Stomach/Abdomen"],["Cramping/Griping"],["< Night/Midnight","> Motion","> Cold/Open Air"],["Irritable/Angry"]],
+  ["Mag-p","6X","warm","Spasmodic cramping pains (colic/menses/neuralgia) better heat.",["Stomach/Abdomen","Joints/Back/Nerves","Right-Sided"],["Cramping/Griping","Stitching/Sharp"],["< Cold/Draft","< Touch/Jar","> Warmth/Heat","> Pressure/Bending Double"],["Restless/Anxious"]],
+  ["Cham","30C","q3h","Unbearable pain, frantic irritability, teething/earache/toothache.",["Head/Eyes","Stomach/Abdomen"],["Throbbing/Bursting","Burning"],["< Heat/Sun","< Night/Midnight"],["Irritable/Angry","High Thirst (Large)"]],
+  ["Arn","200C","q4h","Blunt trauma, bruises, falls, shock; sore bruised feeling.",["Joints/Back/Nerves","Head/Eyes","Skin/Mucous"],["Sore/Bruised"],["< Touch/Jar","< Motion","< Damp/Wet"],["Irritable/Angry"]],
+  ["Hyper","30C","q4h","Nerve-rich injuries (fingertips, spine, tailbone); shooting upward.",["Joints/Back/Nerves"],["Stitching/Sharp","Sore/Bruised"],["< Cold/Draft","< Damp/Wet","< Touch/Jar"],["Restless/Anxious"]],
+  ["Ruta","30C","TDS","Sprained wrists/ankles, bruised shins/periosteum; eyestrain.",["Joints/Back/Nerves","Head/Eyes"],["Sore/Bruised","Burning"],["< Cold/Draft","< Damp/Wet","> Motion","> Warmth/Heat"],["Irritable/Angry"]],
+  ["Led","30C","q4h","Puncture wounds, insect bites, gout; cold parts better ice-cold packs.",["Skin/Mucous","Joints/Back/Nerves"],["Stitching/Sharp","Throbbing/Bursting"],["< Heat/Sun","< Night/Midnight","< Motion","> Cold/Open Air"],["Irritable/Angry"]],
+  ["Calend","30C","TDS","Open lacerated cuts & burns; prevents pus & speeds healing.",["Skin/Mucous"],["Sore/Bruised","Dry/Raw"],["< Damp/Wet"],["Restless/Anxious"]],
+  ["Urt-u","30C","q3h","Nettle-like stinging hives & first-degree burns.",["Skin/Mucous"],["Itching/Stinging","Burning"],["< Cold/Draft","< Touch/Jar"],["Restless/Anxious"]],
+  ["Ran-b","30C","q4h","Shingles (herpes zoster) with bluish vesicles & intercostal pain.",["Skin/Mucous","Chest/Lungs","Joints/Back/Nerves"],["Stitching/Sharp","Burning","Itching/Stinging"],["< Damp/Wet","< Touch/Jar","< Motion","> Warmth/Heat"],["Irritable/Angry"]],
+  ["Podo","30C","q3h","Profuse painless gushing offensive watery yellow diarrhea 4-5 AM.",["Stomach/Abdomen","Right-Sided"],["Cramping/Griping"],["< Heat/Sun","> Warmth/Heat"],["High Thirst (Large)"]],
+  ["Aloe","30C","q4h","Urgent 5 AM diarrhea; grape-like bleeding piles better cold water.",["Stomach/Abdomen"],["Burning","Sore/Bruised"],["< Heat/Sun","> Cold/Open Air"],["Irritable/Angry"]],
+  ["Verat","30C","q2-3h","Violent vomiting + diarrhea, cramps, icy coldness, cold forehead sweat.",["Stomach/Abdomen"],["Cramping/Griping","Burning"],["< Night/Midnight","< Damp/Wet","> Warmth/Heat"],["High Thirst (Large)","Nausea/Vomiting","Profuse Sweat"]],
+  ["Carb-v","30C","q3h","Massive upper gas better belching; collapse demanding fanning.",["Stomach/Abdomen","Chest/Lungs"],["Burning","Throbbing/Bursting"],["> Cold/Open Air"],["Drowsy/Dull","Sip Thirst"]],
+  ["Glon","30C","q2-3h","Sunstroke & congestive bursting throbbing headache.",["Head/Eyes"],["Throbbing/Bursting"],["< Heat/Sun","< Motion","> Cold/Open Air"],["Sudden Violent Onset"]],
+  ["Nat-m","30C","q4h","Hammering sun headache; malaria 10-11 AM; craves salt.",["Head/Eyes"],["Throbbing/Bursting"],["< Heat/Sun","> Cold/Open Air"],["High Thirst (Large)","Irritable/Angry"]],
+  ["Lach","30C","BD","Left-sided purple throat/headache; worse after sleep & touch.",["Throat/Tonsils","Head/Eyes","Left-Sided"],["Throbbing/Bursting","Burning"],["< Heat/Sun","< Touch/Jar","> Cold/Open Air"],["Irritable/Angry"]],
+  ["Lyc","30C","TDS","Right-sided renal/throat/gas; worse 4-8 PM; desires warm drinks.",["Stomach/Abdomen","Urinary/Kidney","Throat/Tonsils","Right-Sided"],["Throbbing/Bursting","Burning"],["< Heat/Sun","> Warmth/Heat","> Cold/Open Air"],["Irritable/Angry"]],
+  ["Rob","30C","BD","Intense hyperacidity & sour vomiting worse lying down at night.",["Stomach/Abdomen"],["Burning","Dry/Raw"],["< Night/Midnight"],["Nausea/Vomiting"]],
+  ["Nat-p","6X","TDS","Excess acidity after sugar/fats; yellow creamy back of tongue.",["Stomach/Abdomen"],["Burning"],["< Heat/Sun","> Cold/Open Air"],["Nausea/Vomiting"]],
+  ["Cocc","30C","q3h","Motion sickness (car/sea/air) with vertigo & hollow nausea.",["Head/Eyes","Stomach/Abdomen"],["Sore/Bruised"],["< Motion","< Cold/Draft","> Warmth/Heat"],["Nausea/Vomiting","Drowsy/Dull"]],
+  ["Tab","30C","q2h","Deathly pale vertigo & nausea with icy cold sweat; better open air.",["Stomach/Abdomen","Head/Eyes"],["Cramping/Griping"],["< Heat/Sun","< Motion","> Cold/Open Air"],["Nausea/Vomiting","Profuse Sweat"]]
+];
+
+// ==================== 5. INDEXEDDB + AUTOMATIC MEMORY FALLBACK ====================
+let db = null, useMem = false, memId = 1;
+const mem = { rubrics:[], cases:[], mm:[], books:[], acute_custom:[], settings:[] };
+
+function openDB() {
+  return new Promise(res => {
+    try {
+      if (!window.indexedDB) { useMem = true; return res(null); }
+      const req = indexedDB.open("RadarSynthProDB_v314", 1);
+      req.onupgradeneeded = e => {
+        const d = e.target.result;
+        if (!d.objectStoreNames.contains("rubrics")) d.createObjectStore("rubrics", { keyPath:"id", autoIncrement:true });
+        if (!d.objectStoreNames.contains("cases")) d.createObjectStore("cases", { keyPath:"id" });
+        if (!d.objectStoreNames.contains("mm")) d.createObjectStore("mm", { keyPath:"rem" });
+        if (!d.objectStoreNames.contains("books")) d.createObjectStore("books", { keyPath:"id" });
+        if (!d.objectStoreNames.contains("acute_custom")) d.createObjectStore("acute_custom", { keyPath:"id" });
+        if (!d.objectStoreNames.contains("settings")) d.createObjectStore("settings", { keyPath:"key" });
+      };
+      req.onsuccess = e => { db = e.target.result; res(db); };
+      req.onerror = () => { useMem = true; res(null); };
+    } catch (err) { useMem = true; res(null); }
+  });
+}
+function dbGetAll(store) {
+  if (useMem || !db) return Promise.resolve([...mem[store]]);
+  return new Promise(res => {
+    try {
+      const r = db.transaction(store, "readonly").objectStore(store).getAll();
+      r.onsuccess = () => res(r.result || []);
+      r.onerror = () => res([]);
+    } catch (e) { res([]); }
+  });
+}
+function dbPut(store, item) {
+  if (useMem || !db) {
+    const k = store === "mm" ? "rem" : (store === "settings" ? "key" : "id");
+    if (store === "rubrics" && !item.id) item.id = memId++;
+    const i = mem[store].findIndex(x => x[k] === item[k]);
+    if (i >= 0) mem[store][i] = item; else mem[store].push(item);
+    return Promise.resolve();
+  }
+  return new Promise((res, rej) => {
+    const tx = db.transaction(store, "readwrite");
+    tx.objectStore(store).put(item);
+    tx.oncomplete = () => res();
+    tx.onerror = e => rej(e.target.error);
+  });
+}
+function dbDelete(store, key) {
+  if (useMem || !db) {
+    const k = store === "mm" ? "rem" : (store === "settings" ? "key" : "id");
+    mem[store] = mem[store].filter(x => x[k] !== key);
+    return Promise.resolve();
+  }
+  return new Promise(res => {
+    const tx = db.transaction(store, "readwrite");
+    tx.objectStore(store).delete(key);
+    tx.oncomplete = () => res();
+  });
+}
+function dbClear(store) {
+  if (useMem || !db) { mem[store] = []; return Promise.resolve(); }
+  return new Promise(res => {
+    const tx = db.transaction(store, "readwrite");
+    tx.objectStore(store).clear();
+    tx.oncomplete = () => res();
+  });
+}
+function dbBatchRubrics(items) {
+  if (useMem || !db) { items.forEach(it => mem.rubrics.push(Object.assign({ id:memId++ }, it))); return Promise.resolve(); }
+  return new Promise((res, rej) => {
+    const tx = db.transaction("rubrics", "readwrite");
+    const st = tx.objectStore("rubrics");
+    for (let i = 0; i < items.length; i++) st.add(items[i]);
+    tx.oncomplete = () => res();
+    tx.onerror = e => rej(e.target.error);
+  });
+}
+
+// ==================== 6. STATE & TAB CALLBACK ====================
+let rubrics = [], customMM = {}, books = [], customAcute = [];
+let clipboards = [
+  { name:"1. Mental & Generals", items:[] },
+  { name:"2. Particulars", items:[] },
+  { name:"3. Acute / PQRS", items:[] }
+];
+let activeClip = 0, activeChapter = "ALL", activeSource = "ALL", currentLimit = 60;
+let totalityPrefs = { thermal:"Any", thirst:"Any", miasm:"Any" };
+let lastRanked = [], activeItemsCache = [], scoreSortCol = "composite", ddxRems = [], ddxDiffOnly = false;
+let modalRem = "", mmLetter = "ALL", mmSelected = "", activeBookCat = "All", selectedBookId = null, currentPdfUrl = "";
+let activeAcuteCat = "All", selectedAcuteId = "a1";
+let lsmcSel = { L:new Set(), S:new Set(), M:new Set(), C:new Set() };
+let confirmFn = null, searchT = null, printOverrideRem = "", printOverrideDose = "";
+let clinicInfo = { name:"કષ્ટભંજન હોમિયોપેથીક ક્લિનિક", doc:"ડૉ. નિકુંજ પરમાર (B.H.M.S.)", addr:"લાઠી, ગુજરાત • મો. 9558248839" };
+
+function getMM(rem) {
+  const b = BUILTIN_MM[rem], c = customMM[rem];
+  return (b || c) ? Object.assign({}, b || {}, c || {}, { rem }) : null;
+}
+
+window.onTabChanged = function (group, target) {
+  if (target === "view-acute" || target === "ac-list") { renderAcuteCats(); renderAcuteList(); renderAcuteDetail(selectedAcuteId); }
+  else if (target === "ac-lsmc") { renderLSMCChips(); renderLSMCResults(); }
+  else if (target === "ac-custom") { renderCustomAcuteList(); }
+  else if (target === "view-mm") { buildAzBar(); renderMMList(); }
+  else if (target === "view-books") { renderBookCats(); renderBookList(); }
+  else if (group === "analysis") { renderAllAnalysisTabs(); }
+  else if (group === "remmodal") { renderRemedyModalTab(target); }
+  else if (target === "emr-saved" || target === "emrModal") { renderSavedCases(); }
+};
+
+// ==================== 7. GLOBAL ACTION DELEGATION ====================
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-action]");
+  if (!el) return;
+  const act = el.getAttribute("data-action");
+  if (act === "toggle-dark") toggleDark();
+  else if (act === "go-sim") { window.activateTab("main", "view-repertory"); if (window.innerWidth <= 900) window.switchMobileView("pane-analysis"); window.activateTab("analysis", "an-sim"); }
+  else if (act === "go-lsmc") { window.activateTab("main", "view-acute"); window.activateTab("acute", "ac-lsmc"); }
+  else if (act === "set-src") { activeSource = el.dataset.src; document.querySelectorAll(".src-btn").forEach(b => b.classList.toggle("active", b.dataset.src === activeSource)); renderChapters(); renderRubrics(true); }
+  else if (act === "select-chap") { activeChapter = el.dataset.chap; currentLimit = 60; renderChapters(); renderRubrics(true); if (window.innerWidth <= 900) window.switchMobileView("pane-rubrics"); }
+  else if (act === "select-clip") { activeClip = Number(el.dataset.clip); renderClipboards(); renderAllAnalysisTabs(); }
+  else if (act === "take-rubric") addToClipboard(Number(el.dataset.id));
+  else if (act === "edit-rubric") openRubricModal(Number(el.dataset.id));
+  else if (act === "open-rubric-modal") openRubricModal(null);
+  else if (act === "save-rubric") saveRubric();
+  else if (act === "delete-rubric") deleteRubric();
+  else if (act === "load-more") { currentLimit += 60; renderRubrics(false); }
+  else if (act === "clear-clip") { clipboards[activeClip].items = []; renderClipboards(); renderAllAnalysisTabs(); toast("Clipboard cleared"); }
+  else if (act === "toggle-sel-box") { const b = document.getElementById("selectedRubricsBox"); b.classList.toggle("collapsed"); document.getElementById("btnToggleSel").textContent = b.classList.contains("collapsed") ? "Show Rubrics" : "Hide Rubrics"; }
+  else if (act === "remove-clip-item") removeClipItem(Number(el.dataset.cidx), el.dataset.uid);
+  else if (act === "open-remedy") openRemedyModal(el.dataset.rem);
+  else if (act === "edit-full-mm") openEditFullMM(modalRem);
+  else if (act === "prescribe-rem") prescribeToEMR(el.dataset.rem);
+  else if (act === "compare-ddx") { ddxRems = [el.dataset.r1, el.dataset.r2, lastRanked[2] ? lastRanked[2].rem : ""].filter(Boolean); window.activateTab("analysis", "an-ddx"); }
+  else if (act === "copy-totality") fallbackCopyText("=== CASE TOTALITY ===\n" + activeItemsCache.map((it, i) => `${i+1}. ${it.rubric.rubric} [Wt ${it.weight}]`).join("\n"));
+  else if (act === "sort-score") { scoreSortCol = el.dataset.col; renderScoreTab(); }
+  else if (act === "set-acute-cat") { activeAcuteCat = el.dataset.cat; renderAcuteCats(); renderAcuteList(); }
+  else if (act === "select-acute") { selectedAcuteId = el.dataset.id; renderAcuteList(); renderAcuteDetail(selectedAcuteId); document.getElementById("acuteSplit").classList.add("show-detail"); }
+  else if (act === "acute-back") document.getElementById("acuteSplit").classList.remove("show-detail");
+  else if (act === "acute-1tap-rx") oneTapAcuteRx(el.dataset.rem, el.dataset.pot, el.dataset.dose, el.dataset.cond);
+  else if (act === "acute-1tap-wa") openWhatsAppModal(`${el.dataset.rem} ${el.dataset.pot}`, el.dataset.dose);
+  else if (act === "acute-1tap-print") openPrintModal("", `${el.dataset.rem} ${el.dataset.pot}`, el.dataset.dose);
+  else if (act === "acute-load-rep") loadAcuteToRepertory(el.dataset.id);
+  else if (act === "save-custom-acute") saveCustomAcute();
+  else if (act === "del-custom-acute") { e.stopPropagation(); deleteCustomAcute(el.dataset.id); }
+  else if (act === "lsmc-toggle") { const s = lsmcSel[el.dataset.axis]; if (s.has(el.dataset.val)) s.delete(el.dataset.val); else s.add(el.dataset.val); renderLSMCChips(); renderLSMCResults(); }
+  else if (act === "lsmc-clear") { lsmcSel = { L:new Set(), S:new Set(), M:new Set(), C:new Set() }; renderLSMCChips(); renderLSMCResults(); toast("LSMC cleared"); }
+  else if (act === "select-az") { mmLetter = el.dataset.l; buildAzBar(); renderMMList(); }
+  else if (act === "select-mm") { mmSelected = el.dataset.rem; renderMMList(); renderMMDetail(mmSelected); document.getElementById("mmSplit").classList.add("show-detail"); }
+  else if (act === "mm-back") document.getElementById("mmSplit").classList.remove("show-detail");
+  else if (act === "save-mm-note") saveQuickMMNote(el.dataset.rem, el.dataset.src);
+  else if (act === "pick-mm") document.getElementById("mmFileInput").click();
+  else if (act === "sample-mm-csv") downloadSampleMMCsv();
+  else if (act === "save-manual-mm") saveManualMM();
+  else if (act === "pick-pdf") document.getElementById("pdfFileInput").click();
+  else if (act === "set-book-cat") { activeBookCat = el.dataset.cat; renderBookCats(); renderBookList(); }
+  else if (act === "select-book") selectBook(Number(el.dataset.id));
+  else if (act === "book-back") document.getElementById("bookSplit").classList.remove("show-detail");
+  else if (act === "del-book") { e.stopPropagation(); deleteBook(Number(el.dataset.id)); }
+  else if (act === "toggle-bm") { const p = document.getElementById("bmPanel"); if (p) p.classList.toggle("collapsed"); }
+  else if (act === "add-bm") addBookmark();
+  else if (act === "del-bm") deleteBookmark(Number(el.dataset.bid));
+  else if (act === "voice-notes") startVoiceNotes();
+  else if (act === "save-case") saveCase();
+  else if (act === "load-case") loadCase(Number(el.dataset.id));
+  else if (act === "del-case") deleteCase(Number(el.dataset.id));
+  else if (act === "open-wa") openWhatsAppModal(el.dataset.rem || "");
+  else if (act === "copy-wa") copyWhatsAppMsg();
+  else if (act === "share-wa") shareWhatsAppMsg();
+  else if (act === "open-print") openPrintModal(el.dataset.preset || "");
+  else if (act === "toggle-clinic") { const b = document.getElementById("clinicEditBox"); b.style.display = b.style.display === "none" ? "block" : "none"; }
+  else if (act === "save-clinic") saveClinicSettings();
+  else if (act === "do-print") { document.getElementById("printArea").innerHTML = buildPrintHtmlInner(); window.print(); }
+  else if (act === "dl-print-html") downloadPrintHtml();
+  else if (act === "export-backup") exportBackup();
+  else if (act === "pick-restore") document.getElementById("restoreFileInput").click();
+  else if (act === "clear-rubrics") clearAllRubrics();
+  else if (act === "confirm-yes") resolveConfirm(true);
+  else if (act === "confirm-no") resolveConfirm(false);
+});
+
+// ==================== 8. INIT & INPUTS ====================
+async function initApp() {
+  try { if (localStorage.getItem("rs314_dark") === "1") { document.body.classList.add("dark"); document.getElementById("btnDark").textContent = "☀️"; } } catch (e) {}
+  try {
+    await openDB();
+    rubrics = await dbGetAll("rubrics");
+    if (!rubrics.length) { await dbBatchRubrics(DEFAULT_RUBRICS); rubrics = await dbGetAll("rubrics"); }
+    (await dbGetAll("mm")).forEach(m => { if (m && m.rem) customMM[m.rem] = m; });
+    books = await dbGetAll("books");
+    customAcute = await dbGetAll("acute_custom");
+    const cl = (await dbGetAll("settings")).find(s => s.key === "clinic");
+    if (cl && cl.value) clinicInfo = Object.assign({}, clinicInfo, cl.value);
+  } catch (err) {
+    useMem = true;
+    rubrics = DEFAULT_RUBRICS.map((r, i) => Object.assign({ id:i+1 }, r));
+  }
+  renderClipboards(); renderChapters(); renderRubrics(true); renderAllAnalysisTabs();
+  renderAcuteCats(); renderAcuteList(); renderAcuteDetail(selectedAcuteId);
+  renderLSMCChips(); renderLSMCResults();
+  bindInputs();
+}
+
+function bindInputs() {
+  document.getElementById("searchInput").addEventListener("input", () => { clearTimeout(searchT); searchT = setTimeout(() => { currentLimit = 60; renderRubrics(true); }, 150); });
+  document.getElementById("acuteSearch").addEventListener("input", renderAcuteList);
+  ["kingdomFilter","miasmFilter","allClipsToggle","groupRubToggle","gridSortMode"].forEach(id => document.getElementById(id).addEventListener("change", renderAllAnalysisTabs));
+  ["mmSearch","mmKingFilter","mmMiasmFilter"].forEach(id => { document.getElementById(id).addEventListener("input", renderMMList); document.getElementById(id).addEventListener("change", renderMMList); });
+  ["waPtName","waPhone","waRem","waDose","waFollowup","waLang","waIncHeader","waIncPareji"].forEach(id => { document.getElementById(id).addEventListener("input", rebuildWhatsAppMessage); document.getElementById(id).addEventListener("change", rebuildWhatsAppMessage); });
+  document.getElementById("waMsgEdit").addEventListener("input", e => { document.getElementById("waPreviewBubble").textContent = e.target.value; updateWhatsAppLinks(); });
+  ["prSize","prLang","prSecHead","prSecPt","prSecRx","prSecPareji","prSecTot","prSecScores"].forEach(id => document.getElementById(id).addEventListener("change", renderPrintPreviewPaper));
+  document.getElementById("bookSearch").addEventListener("input", renderBookList);
+  const pdz = document.getElementById("pdfDropZone");
+  pdz.addEventListener("dragover", e => { e.preventDefault(); pdz.classList.add("over"); });
+  pdz.addEventListener("dragleave", () => pdz.classList.remove("over"));
+  pdz.addEventListener("drop", e => { e.preventDefault(); pdz.classList.remove("over"); if (e.dataTransfer.files.length) uploadPdfBooks(e.dataTransfer.files); });
+  document.getElementById("pdfFileInput").addEventListener("change", e => { if (e.target.files.length) uploadPdfBooks(e.target.files); e.target.value = ""; });
+  const mdz = document.getElementById("mmDropZone");
+  mdz.addEventListener("dragover", e => { e.preventDefault(); mdz.classList.add("over"); });
+  mdz.addEventListener("dragleave", () => mdz.classList.remove("over"));
+  mdz.addEventListener("drop", e => { e.preventDefault(); mdz.classList.remove("over"); if (e.dataTransfer.files.length) uploadMMFiles(e.dataTransfer.files); });
+  document.getElementById("mmFileInput").addEventListener("change", e => { if (e.target.files.length) uploadMMFiles(e.target.files); e.target.value = ""; });
+  document.getElementById("repFileInput").addEventListener("change", importRepertoryFiles);
+  document.getElementById("restoreFileInput").addEventListener("change", restoreBackup);
+}
+
+// ==================== 9. REPERTORY & CLIPBOARDS ====================
+function renderClipboards() {
+  document.getElementById("clipboardList").innerHTML = clipboards.map((c, i) => `
+    <button type="button" class="list-btn ${i===activeClip?'active':''}" data-action="select-clip" data-clip="${i}">
+      <span>${esc(c.name)}</span><span class="badge">${c.items.length}</span>
+    </button>`).join("");
+}
+function renderChapters() {
+  const srcList = activeSource === "ALL" ? rubrics : rubrics.filter(r => (r.source || "S") === activeSource);
+  const counts = {};
+  srcList.forEach(r => counts[r.chapter] = (counts[r.chapter] || 0) + 1);
+  document.getElementById("dbCountBadge").textContent = `${rubrics.length.toLocaleString()} Rubrics`;
+  const chaps = Object.keys(counts).sort();
+  document.getElementById("chapterList").innerHTML = `
+    <button type="button" class="list-btn ${activeChapter==='ALL'?'active':''}" data-action="select-chap" data-chap="ALL">
+      <span>ALL CHAPTERS</span><span class="badge">${srcList.length}</span>
+    </button>` + chaps.map(ch => `
+    <button type="button" class="list-btn ${activeChapter===ch?'active':''}" data-action="select-chap" data-chap="${escAttr(ch)}">
+      <span>${esc(ch)}</span><span class="badge">${counts[ch]}</span>
+    </button>`).join("");
+}
+function renderRubrics(reset) {
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const words = q ? q.split(/\s+/) : [];
+  const list = rubrics.filter(r => {
+    if (activeSource !== "ALL" && (r.source || "S") !== activeSource) return false;
+    if (activeChapter !== "ALL" && r.chapter !== activeChapter) return false;
+    if (!words.length) return true;
+    const hay = (r.rubric + " " + Object.keys(r.remedies || {}).join(" ")).toLowerCase();
+    return words.every(w => hay.includes(w));
+  });
+  document.getElementById("chapterTitle").textContent = activeChapter === "ALL" ? "All Chapters" : activeChapter;
+  document.getElementById("rubricCount").textContent = `${Math.min(list.length, currentLimit)} / ${list.length}`;
+  const el = document.getElementById("rubricList");
+  if (reset) el.scrollTop = 0;
+  let html = list.slice(0, currentLimit).map(r => {
+    const rems = Object.entries(r.remedies || {}).sort((a,b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    return `<div class="rub-card">
+      <div class="rub-title"><span>${esc(r.rubric)}</span>
+        <div style="display:flex; gap:4px; flex-shrink:0;">
+          <button type="button" class="btn btn-outline btn-xs" data-action="edit-rubric" data-id="${r.id}">✎</button>
+          <button type="button" class="btn btn-primary btn-xs" data-action="take-rubric" data-id="${r.id}">+ Take</button>
+        </div>
+      </div>
+      <div class="rub-meta"><span class="src-tag">${esc(r.source||'S')}</span><span>${esc(r.chapter)}</span> • ${rems.length} remedies</div>
+      <div class="rem-list">${rems.map(([rm,g]) => `<span class="rem g${g}" data-action="open-remedy" data-rem="${escAttr(rm)}">${esc(rm)}</span>`).join("")}</div>
+    </div>`;
+  }).join("");
+  if (list.length > currentLimit) html += `<div style="text-align:center; padding:8px;"><button type="button" class="btn btn-primary btn-sm" data-action="load-more">Load More...</button></div>`;
+  el.innerHTML = html || `<p style="text-align:center; color:var(--muted); padding:20px;">No matching rubrics.</p>`;
+}
+function addToClipboard(id) {
+  const r = rubrics.find(x => x.id === id); if (!r) return;
+  const clip = clipboards[activeClip];
+  if (clip.items.some(i => i.rubric.id === id)) return toast("Already in clipboard");
+  clip.items.push({ uid:"u"+Date.now()+Math.random().toString(36).slice(2,5), rubric:r, weight:1, elim:false });
+  renderClipboards(); renderAllAnalysisTabs(); toast("Added to " + clip.name);
+}
+function removeClipItem(cidx, uid) {
+  clipboards[cidx].items = clipboards[cidx].items.filter(i => i.uid !== uid);
+  renderClipboards(); renderAllAnalysisTabs();
+}
+function openRubricModal(id) {
+  const r = id ? rubrics.find(x => x.id === id) : null;
+  document.getElementById("editRubId").value = r ? r.id : "";
+  document.getElementById("rubModalTitle").textContent = r ? "Edit Rubric" : "Add New Rubric";
+  document.getElementById("rChap").value = r ? r.chapter : (activeChapter !== "ALL" ? activeChapter : "MIND");
+  document.getElementById("rSrc").value = r ? (r.source || "S") : "S";
+  document.getElementById("rPath").value = r ? r.rubric : "";
+  document.getElementById("rRems").value = r ? Object.entries(r.remedies || {}).map(([k,v]) => `${k}:${v}`).join("; ") : "";
+  document.getElementById("btnDelRub").style.display = r ? "inline-flex" : "none";
+  window.openModal("rubricModal");
+}
+async function saveRubric() {
+  const idVal = document.getElementById("editRubId").value;
+  const chapter = (document.getElementById("rChap").value.trim() || "GENERALS").toUpperCase();
+  const source = document.getElementById("rSrc").value || "S";
+  const rubric = document.getElementById("rPath").value.trim();
+  if (!rubric) return toast("Rubric path required");
+  const remMap = {};
+  document.getElementById("rRems").value.split(/[;,]/).forEach(p => {
+    const s = p.trim(); if (!s) return;
+    const [k, v] = s.includes(":") ? s.split(":") : s.split(/\s+/);
+    if (k && k.trim()) remMap[k.trim()] = Number(v) || 1;
+  });
+  const obj = { source, chapter, rubric, remedies:remMap };
+  if (idVal) obj.id = Number(idVal);
+  await dbPut("rubrics", obj);
+  rubrics = await dbGetAll("rubrics");
+  renderChapters(); renderRubrics(false); renderAllAnalysisTabs();
+  window.closeModal("rubricModal"); toast("Rubric saved!");
+}
+async function deleteRubric() {
+  const id = Number(document.getElementById("editRubId").value); if (!id) return;
+  if (!(await askConfirm("Delete Rubric", "Delete this rubric permanently?"))) return;
+  await dbDelete("rubrics", id); rubrics = await dbGetAll("rubrics");
+  renderChapters(); renderRubrics(false); window.closeModal("rubricModal"); toast("Rubric deleted");
+}
+
+// ==================== 10. ANALYSIS ENGINE ====================
+function computeScores() {
+  const allClips = document.getElementById("allClipsToggle").checked;
+  const groupRub = document.getElementById("groupRubToggle").checked;
+  const kf = document.getElementById("kingdomFilter").value, mf = document.getElementById("miasmFilter").value;
+  const items = allClips ? clipboards.flatMap((c, ci) => c.items.map(it => Object.assign({}, it, { ci }))) : clipboards[activeClip].items.map(it => Object.assign({}, it, { ci:activeClip }));
+  activeItemsCache = items;
+  if (!items.length) { lastRanked = []; return []; }
+  const elims = items.filter(i => i.elim).map(i => i.rubric);
+  let evalItems = items;
+  if (groupRub) {
+    const byChap = {};
+    items.forEach(it => {
+      const ch = it.rubric.chapter || "GEN";
+      if (!byChap[ch]) byChap[ch] = { rubric:{ chapter:ch, rubric:ch + " (Grouped)", remedies:{} }, weight:it.weight };
+      Object.entries(it.rubric.remedies || {}).forEach(([rm, g]) => {
+        byChap[ch].rubric.remedies[rm] = Math.max(byChap[ch].rubric.remedies[rm] || 0, g);
+      });
+    });
+    evalItems = Object.values(byChap);
+  }
+  const totalRubrics = evalItems.length, maxDeg = evalItems.reduce((s, it) => s + 3 * it.weight, 0), scores = {};
+  evalItems.forEach(it => {
+    const r = it.rubric, ch = (r.chapter || "").toUpperCase();
+    const remCount = Object.keys(r.remedies || {}).length;
+    const srpMult = remCount <= 5 ? 3 : (remCount <= 8 ? 2 : 1);
+    const kentMult = ch === "MIND" ? 2.0 : ((ch === "GENERALS" || ch === "SLEEP" || ch === "FEVER") ? 1.5 : 1.0);
+    Object.entries(r.remedies || {}).forEach(([rm, g]) => {
+      if (!scores[rm]) scores[rm] = { rem:rm, cov:0, deg:0, kent:0, boenn:0, srp:0, constBonus:0, g3Rubrics:[], srpHits:0, constMatches:[] };
+      const s = scores[rm];
+      s.cov += 1; s.deg += g * it.weight;
+      s.kent += Math.round(g * it.weight * kentMult + (g === 3 ? 2 : 0));
+      s.boenn += (g * it.weight) + 3;
+      s.srp += g * it.weight * srpMult;
+      if (g === 3) s.g3Rubrics.push(r.rubric);
+      if (remCount <= 8) s.srpHits += 1;
+    });
+  });
+  let ranked = Object.values(scores).filter(s => {
+    if (!elims.every(er => er.remedies && er.remedies[s.rem])) return false;
+    const m = getMM(s.rem);
+    if (kf !== "ALL" && (!m || m.kingdom !== kf)) return false;
+    if (mf !== "ALL" && (!m || m.miasm !== mf)) return false;
+    return true;
+  });
+  ranked.forEach(s => {
+    const m = getMM(s.rem);
+    if (m) {
+      if (totalityPrefs.thermal !== "Any" && (m.thermal || "").toLowerCase().includes(totalityPrefs.thermal.toLowerCase())) { s.constBonus += 6; s.constMatches.push("Thermal: " + totalityPrefs.thermal); }
+      if (totalityPrefs.thirst !== "Any") {
+        const th = (m.thirst || "").toLowerCase(), p = totalityPrefs.thirst.toLowerCase();
+        if ((p === "thirstless" && th.includes("thirstless")) || (p === "small sips" && th.includes("sip")) || (p === "thirsty" && !th.includes("thirstless") && th.includes("thirst"))) { s.constBonus += 5; s.constMatches.push("Thirst: " + totalityPrefs.thirst); }
+      }
+      if (totalityPrefs.miasm !== "Any" && m.miasm === totalityPrefs.miasm) { s.constBonus += 5; s.constMatches.push("Miasm: " + totalityPrefs.miasm); }
+    }
+    s.covPct = Math.round((s.cov / totalRubrics) * 100);
+    s.confidence = Math.min(99, Math.max(12, Math.round((s.cov / totalRubrics) * 52 + (maxDeg ? s.deg / maxDeg : 0) * 28 + Math.min(12, s.srpHits * 4) + Math.min(16, s.constBonus))));
+    s.composite = Math.round(s.cov * 10 + s.deg * 2.5 + s.kent * 0.6 + s.srp * 0.5 + s.constBonus * 2);
+  });
+  ranked.sort((a, b) => b.composite - a.composite || b.cov - a.cov || b.deg - a.deg);
+  lastRanked = ranked; return ranked;
+}
+
+function renderAllAnalysisTabs() {
+  computeScores(); renderSelectedRubricsStrip(); renderGridTab(); renderSimillimumTab(); renderTotalityTab(); renderScoreTab(); renderDDxTab();
+}
+function renderSelectedRubricsStrip() {
+  const selBox = document.getElementById("selectedRubricsBox"), items = activeItemsCache;
+  if (!items.length) { selBox.innerHTML = `<div style="padding:10px; text-align:center; color:var(--muted); font-size:12px;">Click <strong>+ Take</strong> on rubrics to begin repertorization.</div>`; return; }
+  selBox.innerHTML = items.map(it => `
+    <div class="sel-row">
+      <span style="flex:1; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escAttr(it.rubric.rubric)}">${esc(it.rubric.rubric)}</span>
+      <label style="font-size:11px;"><input type="checkbox" ${it.elim?'checked':''} onchange="setClipProp(${it.ci},'${it.uid}','elim',this.checked)"> Elim</label>
+      <select onchange="setClipProp(${it.ci},'${it.uid}','weight',Number(this.value))" style="font-size:11px; padding:1px 3px;">${[1,2,3,4].map(w => `<option value="${w}" ${it.weight===w?'selected':''}>Wt ${w}</option>`).join("")}</select>
+      <button type="button" class="btn btn-danger btn-xs" data-action="remove-clip-item" data-cidx="${it.ci}" data-uid="${it.uid}">✕</button>
+    </div>`).join("");
+}
+window.setClipProp = (ci, uid, prop, val) => { const it = clipboards[ci].items.find(x => x.uid === uid); if (it) it[prop] = val; renderAllAnalysisTabs(); };
+
+function renderGridTab() {
+  const grid = document.getElementById("analysisGrid");
+  if (!activeItemsCache.length) { grid.innerHTML = `<div style="padding:24px; text-align:center; color:var(--muted);">No rubrics taken yet.</div>`; return; }
+  if (!lastRanked.length) { grid.innerHTML = `<div style="padding:20px; text-align:center; color:var(--danger);">No remedies match filters.</div>`; return; }
+  const mode = document.getElementById("gridSortMode").value;
+  const sorted = [...lastRanked].sort((a, b) => mode === "degrees" ? (b.deg - a.deg || b.cov - a.cov) : (mode === "srp" ? (b.srp - a.srp || b.cov - a.cov) : (b.cov - a.cov || b.deg - a.deg)));
+  const top = sorted.slice(0, 15);
+  let html = `<table><thead><tr><th style="text-align:left;">Rubric</th>` + top.map(r => `<th><span class="rem-th" data-action="open-remedy" data-rem="${escAttr(r.rem)}">${esc(r.rem)}</span></th>`).join("") + `</tr><tr class="score-row"><td style="text-align:left;">Cov / Deg</td>` + top.map(r => `<td>${r.cov}/${r.deg}</td>`).join("") + `</tr></thead><tbody>`;
+  activeItemsCache.forEach(it => {
+    html += `<tr><td class="rub-td" title="${escAttr(it.rubric.rubric)}">${esc(it.rubric.rubric)}</td>` + top.map(t => { const g = (it.rubric.remedies && it.rubric.remedies[t.rem]) || 0; return `<td class="${g?'cell-'+g:''}">${g||'-'}</td>`; }).join("") + `</tr>`;
+  });
+  grid.innerHTML = html + `</tbody></table>`;
+}
+
+function renderSimillimumTab() {
+  const el = document.getElementById("an-sim");
+  if (!activeItemsCache.length) { el.innerHTML = `<div class="box" style="text-align:center; padding:26px; color:var(--muted);">Take 2+ rubrics to calculate Top Simillimum.</div>`; return; }
+  if (!lastRanked.length) { el.innerHTML = `<div class="box" style="text-align:center; color:var(--danger);">No remedies match filters.</div>`; return; }
+  const top1 = lastRanked[0], m1 = getMM(top1.rem) || { name:top1.rem };
+  const potGuide = activeClip === 2 ? "Acute: 30C or 200C (q4-6h as needed, stop on improvement)" : "Chronic: 200C or 1M single dose / wait & watch (or LM1 daily)";
+  const runners = lastRanked.slice(1, 3);
+  el.innerHTML = `
+    <div class="sim-hero">
+      <div class="sim-head">
+        <div>
+          <div style="font-size:11px; font-weight:800; color:var(--success); text-transform:uppercase;">#1 Top Simillimum</div>
+          <h2 style="font-size:17px; color:var(--primary); cursor:pointer;" data-action="open-remedy" data-rem="${escAttr(top1.rem)}">${esc(top1.rem)} — ${esc(m1.name||top1.rem)}</h2>
+        </div>
+        <div class="conf-badge">${top1.confidence}% Match</div>
+      </div>
+      <div class="tag-row"><span class="tag">${esc(m1.kingdom||'-')}</span><span class="tag">${esc(m1.miasm||'-')}</span><span class="tag">Thermal: ${esc(m1.thermal||'-')}</span><span class="tag">Thirst: ${esc(m1.thirst||'-')}</span></div>
+      <div class="box" style="margin-bottom:8px;">
+        <div class="sec-t">Clinical Reasoning</div>
+        <ul style="padding-left:16px; font-size:12px; line-height:1.6;">
+          <li>Covers <strong>${top1.cov}/${activeItemsCache.length}</strong> rubrics (${top1.covPct}%) with <strong>${top1.deg}</strong> degree pts.</li>
+          ${top1.g3Rubrics.length ? `<li><strong>Grade 3 Hits (${top1.g3Rubrics.length}):</strong> ${esc(top1.g3Rubrics.slice(0,3).join(" | "))}</li>` : ''}
+          ${top1.constMatches.length ? `<li><strong>Constitutional Match:</strong> ${esc(top1.constMatches.join(", "))}</li>` : ''}
+        </ul>
+      </div>
+      <div style="font-size:12px; margin-bottom:10px; padding:6px 9px; background:var(--chip-bg); color:var(--chip-tx); border-radius:6px;"><strong>Potency:</strong> ${potGuide}</div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-success btn-sm" data-action="prescribe-rem" data-rem="${escAttr(m1.name||top1.rem)}">💊 Prescribe</button>
+        <button type="button" class="btn btn-primary btn-sm" data-action="open-wa" data-rem="${escAttr(m1.name||top1.rem)}">💬 WhatsApp</button>
+        <button type="button" class="btn btn-outline btn-sm" data-action="open-print" data-preset="sim">🖨️ Print</button>
+      </div>
+    </div>
+    ${runners.length ? `<div class="sec-t">Runner-Up Candidates</div><div class="runner-grid">` + runners.map((r, i) => `
+      <div class="box" style="margin:0;"><div style="display:flex; justify-content:space-between; margin-bottom:4px;"><strong style="color:var(--primary); cursor:pointer;" data-action="open-remedy" data-rem="${escAttr(r.rem)}">#${i+2} ${esc(r.rem)}</strong><span class="tag">${r.confidence}%</span></div>
+      <div style="font-size:11.5px; color:var(--sec); margin-bottom:6px;">Cov ${r.cov}/${activeItemsCache.length} • Deg ${r.deg}</div>
+      <button type="button" class="btn btn-outline btn-xs" data-action="compare-ddx" data-r1="${escAttr(top1.rem)}" data-r2="${escAttr(r.rem)}">⚖️ Compare in DDx</button></div>`).join("") + `</div>` : ''}`;
+}
+
+function renderTotalityTab() {
+  const el = document.getElementById("an-tot"), items = activeItemsCache;
+  const pqrs = [], mental = [], physGen = [], particulars = [];
+  items.forEach(it => {
+    const ch = (it.rubric.chapter || "").toUpperCase(), cnt = Object.keys(it.rubric.remedies || {}).length;
+    if (it.elim || cnt <= 5) pqrs.push(it);
+    else if (ch === "MIND") mental.push(it);
+    else if (ch === "GENERALS" || ch === "SLEEP" || ch === "FEVER") physGen.push(it);
+    else particulars.push(it);
+  });
+  const sec = (t, arr) => `<div class="box"><div class="sec-t">${t} (${arr.length})</div>${arr.length ? arr.map(it => `<div style="font-size:12px; padding:3px 0; border-bottom:1px solid var(--border); display:flex; justify-content:space-between;"><span>${esc(it.rubric.rubric)}</span><span style="color:var(--muted);">Wt ${it.weight}${it.elim?' • ELIM':''}</span></div>`).join("") : '<span style="font-size:12px; color:var(--muted);">None</span>'}</div>`;
+  el.innerHTML = `
+    <div class="box">
+      <div class="sec-t">Constitutional Modifiers (Live-Boosts Simillimum & Score)</div>
+      <div class="f-grid-3" style="margin-bottom:0;">
+        <div class="field"><label>Thermal</label><select class="fc" onchange="setTotPref('thermal',this.value)">${["Any","Chilly","Hot"].map(v=>`<option ${totalityPrefs.thermal===v?'selected':''}>${v}</option>`).join("")}</select></div>
+        <div class="field"><label>Thirst</label><select class="fc" onchange="setTotPref('thirst',this.value)">${["Any","Thirsty","Thirstless","Small Sips"].map(v=>`<option ${totalityPrefs.thirst===v?'selected':''}>${v}</option>`).join("")}</select></div>
+        <div class="field"><label>Dominant Miasm</label><select class="fc" onchange="setTotPref('miasm',this.value)">${["Any","Psora","Sycosis","Syphilis","Tubercular"].map(v=>`<option ${totalityPrefs.miasm===v?'selected':''}>${v}</option>`).join("")}</select></div>
+      </div>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:6px; margin-bottom:8px;">
+      <button type="button" class="btn btn-outline btn-xs" data-action="copy-totality">📋 Copy Totality</button>
+      <button type="button" class="btn btn-primary btn-xs" data-action="open-print" data-preset="totality">🖨️ Print</button>
+    </div>
+    ${sec("1. Eliminative / PQRS", pqrs)}${sec("2. Mental Generals", mental)}${sec("3. Physical Generals", physGen)}${sec("4. Particulars", particulars)}`;
+}
+window.setTotPref = (k, v) => { totalityPrefs[k] = v; renderAllAnalysisTabs(); toast(`Updated ${k}: ${v}`); };
+
+function renderScoreTab() {
+  const el = document.getElementById("an-score");
+  if (!lastRanked.length) { el.innerHTML = `<div style="padding:24px; text-align:center; color:var(--muted);">Take rubrics to view scores.</div>`; return; }
+  const sorted = [...lastRanked].sort((a, b) => (b[scoreSortCol] || 0) - (a[scoreSortCol] || 0) || b.cov - a.cov);
+  const maxC = Math.max(...sorted.map(x => x.composite), 1);
+  const th = (c, l) => `<th class="sortable" data-action="sort-score" data-col="${c}">${l}${scoreSortCol===c?' ▼':''}</th>`;
+  el.innerHTML = `<div style="overflow-x:auto;"><table><thead><tr><th>#</th><th style="text-align:left;">Remedy</th>${th("cov","Cov")}${th("deg","Deg")}${th("kent","Kent")}${th("boenn","Boenn")}${th("srp","SRP")}${th("constBonus","Const+")}${th("composite","Composite")}</tr></thead><tbody>` +
+    sorted.slice(0, 15).map((r, i) => `<tr><td>${i+1}</td><td style="text-align:left;"><span class="rem-th" data-action="open-remedy" data-rem="${escAttr(r.rem)}">${esc(r.rem)}</span></td><td>${r.cov} (${r.covPct}%)</td><td><strong>${r.deg}</strong></td><td>${r.kent}</td><td>${r.boenn}</td><td>${r.srp}</td><td>${r.constBonus?'+'+r.constBonus:'-'}</td><td style="white-space:nowrap;"><strong>${r.composite}</strong><span class="score-bar-wrap"><span class="score-bar-fill" style="width:${Math.round((r.composite/maxC)*100)}%"></span></span></td></tr>`).join("") + `</tbody></table></div>`;
+}
+
+function renderDDxTab() {
+  const el = document.getElementById("an-ddx");
+  if (!lastRanked.length) { el.innerHTML = `<div style="padding:24px; text-align:center; color:var(--muted);">Take rubrics to run Differential Diagnosis (DDx).</div>`; return; }
+  const allCand = lastRanked.slice(0, 20).map(r => r.rem);
+  if (!ddxRems.length) ddxRems = allCand.slice(0, 3);
+  const sel = ddxRems.filter(Boolean);
+  const opts = val => `<option value="">-- None --</option>` + allCand.map(r => `<option value="${escAttr(r)}" ${r===val?'selected':''}>${esc(r)}</option>`).join("");
+  const rows = activeItemsCache.map(it => { const g = sel.map(rm => (it.rubric.remedies && it.rubric.remedies[rm]) || 0); return { rubric:it.rubric.rubric, g, diff:new Set(g).size > 1 }; }).filter(r => !ddxDiffOnly || r.diff);
+  const mmFields = [["Thermal","thermal"],["Thirst","thirst"],["Kingdom","kingdom"],["Miasm","miasm"],["Keynotes","keynotes"],["Modalities","modalities"]];
+  let ptr = "";
+  if (sel.length >= 2) {
+    const m1 = getMM(sel[0]) || {}, m2 = getMM(sel[1]) || {};
+    ptr = `<div class="box" style="margin-top:10px; border-left:3px solid var(--warn);"><div class="sec-t">Quick Clinical Pointers: ${esc(sel[0])} vs ${esc(sel[1])}</div><div style="font-size:12px;">• <strong>${esc(sel[0])}:</strong> ${esc(m1.thermal||'-')} | ${esc(m1.thirst||'-')} — ${esc((m1.keynotes||'-').slice(0,95))}<br>• <strong>${esc(sel[1])}:</strong> ${esc(m2.thermal||'-')} | ${esc(m2.thirst||'-')} — ${esc((m2.keynotes||'-').slice(0,95))}</div></div>`;
+  }
+  el.innerHTML = `
+    <div class="box" style="padding:8px; display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+      ${[0,1,2,3].map(i => `<select onchange="setDDxRem(${i},this.value)" style="padding:4px 6px; border-radius:6px; border:1px solid var(--border); background:var(--panel); color:var(--text); font-size:11.5px;">${opts(ddxRems[i]||"")}</select>`).join("")}
+      <label style="font-size:11.5px; margin-left:auto;"><input type="checkbox" ${ddxDiffOnly?'checked':''} onchange="ddxDiffOnly=this.checked; renderDDxTab();"> Differentiating Only</label>
+    </div>
+    <div style="overflow-x:auto; margin-bottom:10px;"><table><thead><tr><th style="text-align:left;">Rubric</th>${sel.map(r=>`<th>${esc(r)}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr class="${r.diff?'diff-row':''}"><td class="rub-td">${esc(r.rubric)}</td>${r.g.map(x=>`<td class="${x?'cell-'+x:''}">${x||'-'}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+    <div style="overflow-x:auto;"><table><thead><tr><th style="text-align:left;">MM Feature</th>${sel.map(r=>`<th>${esc(r)}</th>`).join("")}</tr></thead><tbody>${mmFields.map(([l,k])=>`<tr><td style="text-align:left; font-weight:700;">${l}</td>${sel.map(r=>`<td style="text-align:left;">${esc((getMM(r)||{})[k]||'-')}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${ptr}`;
+}
+window.setDDxRem = (i, v) => { ddxRems[i] = v; renderDDxTab(); };
+
+// ==================== 11. 32 ACUTE CONDITIONS & LSMC ENGINE ====================
+function getAllAcute() { return [...customAcute, ...BUILTIN_ACUTE]; }
+function renderAcuteCats() {
+  document.getElementById("acuteCatBar").innerHTML = ACUTE_CATS.map(c => `<button type="button" class="az-btn ${activeAcuteCat===c?'active':''}" data-action="set-acute-cat" data-cat="${escAttr(c)}">${esc(c)}</button>`).join("");
+}
+function renderAcuteList() {
+  const all = getAllAcute();
+  document.getElementById("acuteCountBadge").textContent = `${all.length} Conditions`;
+  const q = (document.getElementById("acuteSearch").value || "").trim().toLowerCase();
+  const filt = all.filter(a => {
+    if (activeAcuteCat !== "All" && a.c !== activeAcuteCat) return false;
+    if (!q) return true;
+    return (a.t + " " + a.c + " " + (a.r||[]).map(x => x.join(" ")).join(" ")).toLowerCase().includes(q);
+  });
+  document.getElementById("acuteList").innerHTML = filt.map(a => `
+    <div class="mm-card ${a.id===selectedAcuteId?'active':''}" data-action="select-acute" data-id="${escAttr(a.id)}">
+      <div style="display:flex; justify-content:space-between; gap:6px;">
+        <strong style="color:var(--primary); font-size:12.5px;">⚡ ${esc(a.t)}</strong>
+        ${a.custom ? `<button type="button" class="btn btn-danger btn-xs" data-action="del-custom-acute" data-id="${escAttr(a.id)}">✕</button>` : ''}
+      </div>
+      <div style="font-size:11px; color:var(--muted); margin-top:2px;">${esc(a.c)} • ${(a.r||[]).length} Remedies</div>
+    </div>`).join("") || `<div style="text-align:center; color:var(--muted); padding:20px;">No matching acute conditions.</div>`;
+}
+function renderAcuteDetail(id) {
+  const a = getAllAcute().find(x => x.id === id); if (!a) return;
+  document.getElementById("acuteDetail").innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+      <div>
+        <button type="button" class="btn btn-outline btn-xs mobile-back" data-action="acute-back">← Conditions</button>
+        <h2 style="font-size:16px; color:var(--primary); margin-top:2px;">⚡ ${esc(a.t)}</h2>
+        <span class="tag">${esc(a.c)}</span>
+      </div>
+      <button type="button" class="btn btn-primary btn-sm" data-action="acute-load-rep" data-id="${escAttr(a.id)}">📋 Load to Repertory</button>
+    </div>
+    <div class="acute-grid">
+      ${(a.r||[]).map(([rem, pot, dose, key]) => {
+        const m = getMM(rem), fn = m ? m.name : rem;
+        return `<div class="acute-card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
+            <strong style="color:var(--primary); font-size:13.5px;">${esc(rem)} <span style="font-weight:500; font-size:11.5px; color:var(--sec);">(${esc(fn)})</span></strong>
+            <span class="tag" style="background:var(--diff-bg); color:var(--diff-tx);">${esc(pot)}</span>
+          </div>
+          <div style="font-size:12.5px; flex:1;">${esc(key)}</div>
+          <div style="font-size:11.5px; color:var(--sec); background:var(--alt); padding:4px 8px; border-radius:6px;"><strong>Dose:</strong> ${esc(dose)}</div>
+          <div class="acute-actions">
+            <button type="button" class="btn btn-success btn-xs" data-action="acute-1tap-rx" data-rem="${escAttr(fn)}" data-pot="${escAttr(pot)}" data-dose="${escAttr(dose)}" data-cond="${escAttr(a.t)}">⚡ 1-Tap Rx</button>
+            <button type="button" class="btn btn-primary btn-xs" data-action="acute-1tap-wa" data-rem="${escAttr(fn)}" data-pot="${escAttr(pot)}" data-dose="${escAttr(dose)}">💬 1-Tap WA</button>
+            <button type="button" class="btn btn-outline btn-xs" data-action="acute-1tap-print" data-rem="${escAttr(fn)}" data-pot="${escAttr(pot)}" data-dose="${escAttr(dose)}">🖨️ Print</button>
+            <button type="button" class="btn btn-outline btn-xs" data-action="open-remedy" data-rem="${escAttr(rem)}">📖 MM</button>
+          </div>
+        </div>`;
+      }).join("")}
+    </div>`;
+}
+function oneTapAcuteRx(remName, pot, dose, condTitle) {
+  document.getElementById("rxRem").value = remName;
+  const potSel = document.getElementById("rxPot");
+  if (Array.from(potSel.options).some(o => o.value === pot)) potSel.value = pot;
+  document.getElementById("rxDose").value = dose;
+  if (!document.getElementById("ptChief").value.trim()) document.getElementById("ptChief").value = condTitle;
+  window.openModal("emrModal");
+  window.activateTab("emr", "emr-rx");
+  toast(`⚡ 1-Tap Rx Ready: ${remName} ${pot}`);
+}
+function loadAcuteToRepertory(id) {
+  const a = getAllAcute().find(x => x.id === id); if (!a) return;
+  const rems = new Set((a.r||[]).map(x => x[0])), kws = (a.q || []).map(k => k.toLowerCase());
+  const matched = rubrics.filter(r => {
+    const rKeys = Object.keys(r.remedies || {});
+    return rKeys.filter(k => rems.has(k)).length >= 2 || (kws.some(w => r.rubric.toLowerCase().includes(w)) && rKeys.some(k => rems.has(k)));
+  }).slice(0, 5);
+  if (!matched.length) return toast("No matching rubrics found.");
+  activeClip = 2;
+  clipboards[2].items = matched.map(r => ({ uid:"u"+Date.now()+Math.random().toString(36).slice(2,5), rubric:r, weight:1, elim:false }));
+  renderClipboards(); renderAllAnalysisTabs();
+  window.activateTab("main", "view-repertory");
+  if (window.innerWidth <= 900) window.switchMobileView("pane-analysis");
+  window.activateTab("analysis", "an-sim");
+  toast(`Loaded ${matched.length} rubrics into Clipboard 3!`);
+}
+async function saveCustomAcute() {
+  const t = document.getElementById("acTitle").value.trim(), c = document.getElementById("acCat").value;
+  const lines = document.getElementById("acRems").value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  if (!t || !lines.length) return toast("Title and at least 1 remedy line required");
+  const r = lines.map(l => { const p = l.split("|").map(x => x.trim()); return [p[0]||"Ars", p[1]||"30C", p[2]||"4 pills TDS", p[3]||"Clinical indication"]; });
+  const rec = { id:"cust_"+Date.now(), t, c, custom:true, r };
+  await dbPut("acute_custom", rec); customAcute.unshift(rec); selectedAcuteId = rec.id;
+  document.getElementById("acTitle").value = ""; document.getElementById("acRems").value = "";
+  renderAcuteList(); renderAcuteDetail(rec.id); renderCustomAcuteList(); toast("Custom protocol saved!");
+}
+async function deleteCustomAcute(id) {
+  if (!(await askConfirm("Delete Protocol", "Delete this custom acute protocol?"))) return;
+  await dbDelete("acute_custom", id); customAcute = customAcute.filter(x => x.id !== id);
+  if (selectedAcuteId === id) selectedAcuteId = BUILTIN_ACUTE[0].id;
+  renderAcuteList(); renderAcuteDetail(selectedAcuteId); renderCustomAcuteList(); toast("Protocol deleted");
+}
+function renderCustomAcuteList() {
+  const el = document.getElementById("customAcuteList");
+  el.innerHTML = `<div class="sec-t">Saved Custom Protocols (${customAcute.length})</div>` + (customAcute.map(a => `
+    <div class="box" style="display:flex; justify-content:space-between; align-items:center;">
+      <div><strong>⚡ ${esc(a.t)}</strong> <span class="tag">${esc(a.c)}</span></div>
+      <button type="button" class="btn btn-danger btn-xs" data-action="del-custom-acute" data-id="${escAttr(a.id)}">Del</button>
+    </div>`).join("") || `<div class="box" style="text-align:center; color:var(--muted); font-size:12px;">No custom acute protocols yet.</div>`);
+}
+
+function renderLSMCChips() {
+  const el = document.getElementById("lsmcChipsPane");
+  const mk = (ax, title) => `
+    <div class="lsmc-group">
+      <div class="lsmc-head"><span>${title}</span><span class="badge">${lsmcSel[ax].size}</span></div>
+      <div class="lsmc-chips">${LSMC_AXES[ax].map(v => `<button type="button" class="lsmc-chip ${lsmcSel[ax].has(v)?'selected':''}" data-action="lsmc-toggle" data-axis="${ax}" data-val="${escAttr(v)}">${esc(v)}</button>`).join("")}</div>
+    </div>`;
+  el.innerHTML = mk("L","L — Location (Part / Side)") + mk("S","S — Sensation (Character)") + mk("M","M — Modality (< Agg & > Amel)") + mk("C","C — Concomitants (Thirst, Mind, Generals)");
+}
+function renderLSMCResults() {
+  const el = document.getElementById("lsmcResultsPane");
+  const tot = lsmcSel.L.size + lsmcSel.S.size + lsmcSel.M.size + lsmcSel.C.size;
+  if (!tot) {
+    el.innerHTML = `<div class="box" style="text-align:center; padding:30px 16px; color:var(--muted);"><div style="font-size:28px; margin-bottom:6px;">🧭</div><strong>Select L, S, M, C chips on the left</strong><div style="font-size:12px; margin-top:4px;">Instant Near-Simillimum matching across 45 acute remedies with L/S/M/C axis badges.</div></div>`;
+    return;
+  }
+  const activeAxes = (lsmcSel.L.size?1:0)+(lsmcSel.S.size?1:0)+(lsmcSel.M.size?1:0)+(lsmcSel.C.size?1:0);
+  const scored = LSMC_DB.map(([rem, pot, dose, key, L, S, M, C]) => {
+    const mL = [...lsmcSel.L].filter(v => L.includes(v));
+    const mS = [...lsmcSel.S].filter(v => S.includes(v));
+    const mM = [...lsmcSel.M].filter(v => M.includes(v));
+    const mC = [...lsmcSel.C].filter(v => C.includes(v));
+    if (!(mL.length + mS.length + mM.length + mC.length)) return null;
+    const axHit = (mL.length?1:0)+(mS.length?1:0)+(mM.length?1:0)+(mC.length?1:0);
+    const bonus = axHit === 4 ? 16 : (axHit === 3 ? 8 : 0);
+    const raw = mL.length*3 + mS.length*4 + mM.length*4 + mC.length*4 + bonus;
+    const maxP = lsmcSel.L.size*3 + lsmcSel.S.size*4 + lsmcSel.M.size*4 + lsmcSel.C.size*4 + (activeAxes===4?16:(activeAxes===3?8:0));
+    const pct = Math.min(99, Math.max(15, Math.round((raw / Math.max(maxP, 1)) * 100)));
+    return { rem, pot, dose, key, mL, mS, mM, mC, axHit, raw, pct };
+  }).filter(Boolean).sort((a, b) => b.raw - a.raw || b.axHit - a.axHit);
+
+  if (!scored.length) { el.innerHTML = `<div class="box" style="text-align:center; color:var(--danger);">No remedies matched this combination.</div>`; return; }
+  el.innerHTML = `<div style="display:flex; justify-content:space-between; margin-bottom:10px;"><strong style="color:var(--primary);">🎯 Top Near-Simillimum (${scored.length} matched)</strong><span class="tag">${tot} chips</span></div>` +
+    scored.slice(0, 6).map((x, i) => {
+      const m = getMM(x.rem), fn = m ? m.name : x.rem;
+      const tags = [...x.mL, ...x.mS, ...x.mM, ...x.mC];
+      return `<div class="lsmc-card">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:6px;">
+          <div>
+            <strong style="color:var(--primary); font-size:14px; cursor:pointer;" data-action="open-remedy" data-rem="${escAttr(x.rem)}">#${i+1} ${esc(x.rem)} — ${esc(fn)}</strong>
+            <div style="font-size:11.5px; color:var(--sec);">Potency: <strong>${esc(x.pot)}</strong> • Dose: ${esc(x.dose)}</div>
+          </div>
+          <div style="text-align:right;">
+            <span class="conf-badge" style="font-size:11px; padding:2px 8px;">${x.pct}%</span>
+            <div style="margin-top:4px;"><span class="ax-b ${x.mL.length?'hit':''}">L</span><span class="ax-b ${x.mS.length?'hit':''}">S</span><span class="ax-b ${x.mM.length?'hit':''}">M</span><span class="ax-b ${x.mC.length?'hit':''}">C</span></div>
+          </div>
+        </div>
+        <div style="font-size:12px; margin-bottom:6px;">${esc(x.key)}</div>
+        <div class="tag-row">${tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
+        <div class="acute-actions">
+          <button type="button" class="btn btn-success btn-xs" data-action="acute-1tap-rx" data-rem="${escAttr(fn)}" data-pot="${escAttr(x.pot)}" data-dose="${escAttr(x.dose)}" data-cond="LSMC Acute Case">⚡ 1-Tap Rx</button>
+          <button type="button" class="btn btn-primary btn-xs" data-action="acute-1tap-wa" data-rem="${escAttr(fn)}" data-pot="${escAttr(x.pot)}" data-dose="${escAttr(x.dose)}">💬 1-Tap WA</button>
+          <button type="button" class="btn btn-outline btn-xs" data-action="acute-1tap-print" data-rem="${escAttr(fn)}" data-pot="${escAttr(x.pot)}" data-dose="${escAttr(x.dose)}">🖨️ Print</button>
+          <button type="button" class="btn btn-outline btn-xs" data-action="open-remedy" data-rem="${escAttr(x.rem)}">📖 MM</button>
+        </div>
+      </div>`;
+    }).join("");
+}
+
+// ==================== 12. MATERIA MEDICA LIBRARY & POPUP ====================
+function getAllMMKeys() { return Array.from(new Set([...Object.keys(BUILTIN_MM), ...Object.keys(customMM)])).sort(); }
+function buildAzBar() {
+  document.getElementById("mmAzBar").innerHTML = ["ALL", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")].map(l => `<button type="button" class="az-btn ${mmLetter===l?'active':''}" data-action="select-az" data-l="${l}">${l}</button>`).join("");
+}
+function renderMMList() {
+  const keys = getAllMMKeys();
+  document.getElementById("mmCountBadge").textContent = `${keys.length} Remedies`;
+  const q = (document.getElementById("mmSearch").value || "").trim().toLowerCase();
+  const kf = document.getElementById("mmKingFilter").value, mf = document.getElementById("mmMiasmFilter").value;
+  const filt = keys.filter(k => {
+    const m = getMM(k) || {};
+    if (mmLetter !== "ALL" && !k.toUpperCase().startsWith(mmLetter)) return false;
+    if (kf !== "ALL" && m.kingdom !== kf) return false;
+    if (mf !== "ALL" && m.miasm !== mf) return false;
+    if (q && !(k + " " + (m.name||"") + " " + (m.keynotes||"") + " " + (m.mind||"")).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  document.getElementById("mmList").innerHTML = filt.map(k => {
+    const m = getMM(k) || {};
+    return `<button type="button" class="mm-card ${k===mmSelected?'active':''}" data-action="select-mm" data-rem="${escAttr(k)}"><div style="font-weight:700; color:var(--primary);">${esc(k)} — ${esc(m.name||k)}</div><div style="font-size:11px; color:var(--muted);">${esc(m.kingdom||'-')} • ${esc(m.miasm||'-')} • ${esc(m.thermal||'-')}</div></button>`;
+  }).join("") || `<div style="text-align:center; color:var(--muted); padding:20px;">No remedies match.</div>`;
+}
+function renderMMDetail(rem) {
+  const m = getMM(rem) || { name:rem };
+  const ext = rubrics.filter(r => r.remedies && r.remedies[rem]).sort((a,b) => b.remedies[rem] - a.remedies[rem]);
+  document.getElementById("mmDetail").innerHTML = `
+    <div><button type="button" class="btn btn-outline btn-xs mobile-back" data-action="mm-back">← Back</button></div>
+    <h2 style="color:var(--primary); margin-bottom:6px;">${esc(rem)} — ${esc(m.name||rem)}</h2>
+    <div class="tag-row"><span class="tag">${esc(m.kingdom||'-')}</span><span class="tag">${esc(m.miasm||'-')}</span><span class="tag">Thermal: ${esc(m.thermal||'-')}</span><span class="tag">Thirst: ${esc(m.thirst||'-')}</span></div>
+    <div class="box"><div class="sec-t">Mind</div><p>${esc(m.mind||'-')}</p></div>
+    <div class="box"><div class="sec-t">Keynotes</div><p>${esc(m.keynotes||'-')}</p></div>
+    <div class="box"><div class="sec-t">Modalities</div><p>${esc(m.modalities||'-')}</p></div>
+    <div class="box"><div class="sec-t">Relationships</div><div>${renderRelChips(m.rel)}</div></div>
+    <div class="box"><div class="sec-t">My Clinical Notes</div><textarea id="libMMNote" rows="3">${esc(m.note||'')}</textarea><div style="text-align:right; margin-top:6px;"><button type="button" class="btn btn-primary btn-xs" data-action="save-mm-note" data-rem="${escAttr(rem)}" data-src="lib">Save Note</button></div></div>
+    <div class="box"><div class="sec-t">Repertory Extraction (${ext.length})</div>${ext.slice(0,25).map(r=>`<div style="font-size:12px; display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px solid var(--border);"><span>${esc(r.rubric)}</span><span class="g${r.remedies[rem]}">Grade ${r.remedies[rem]}</span></div>`).join("") || '<span style="font-size:12px; color:var(--muted);">None</span>'}</div>`;
+}
+function renderRelChips(relStr) {
+  if (!relStr) return '<span style="color:var(--muted);">-</span>';
+  return esc(relStr).replace(/\b([A-Z][a-z]{1,5}(?:-[a-z]{1,3})?)\b/g, m => `<span class="chip" data-action="open-remedy" data-rem="${m}">${m}</span>`);
+}
+function openRemedyModal(rem) {
+  modalRem = rem;
+  const m = getMM(rem);
+  document.getElementById("remModalTitle").textContent = m ? `${rem} — ${m.name}` : `Remedy: ${rem}`;
+  window.openModal("remedyModal");
+  window.activateTab("remmodal", "rm-mm");
+}
+function openEditFullMM(rem) {
+  const m = getMM(rem) || { rem, name:rem };
+  document.getElementById("mAbbr").value = rem; document.getElementById("mName").value = m.name || "";
+  document.getElementById("mKing").value = m.kingdom || "Plant"; document.getElementById("mMiasm").value = m.miasm || "Psora";
+  document.getElementById("mTherm").value = m.thermal || ""; document.getElementById("mThirst").value = m.thirst || "";
+  document.getElementById("mMind").value = m.mind || ""; document.getElementById("mKey").value = m.keynotes || "";
+  document.getElementById("mMod").value = m.modalities || ""; document.getElementById("mRel").value = m.rel || "";
+  document.getElementById("mNote").value = m.note || "";
+  window.closeModal("remedyModal"); window.openModal("addMMModal"); window.activateTab("addmm", "addmm-manual");
+}
+function renderRemedyModalTab(target) {
+  const m = getMM(modalRem) || { name:modalRem };
+  if (target === "rm-mm") {
+    document.getElementById("rm-mm").innerHTML = `
+      <div class="tag-row"><span class="tag">${esc(m.kingdom||'-')}</span><span class="tag">${esc(m.miasm||'-')}</span><span class="tag">Thermal: ${esc(m.thermal||'-')}</span><span class="tag">Thirst: ${esc(m.thirst||'-')}</span></div>
+      <div class="box"><div class="sec-t">Mind</div><p>${esc(m.mind||'-')}</p><div class="sec-t" style="margin-top:8px;">Keynotes</div><p>${esc(m.keynotes||'-')}</p><div class="sec-t" style="margin-top:8px;">Modalities</div><p>${esc(m.modalities||'-')}</p></div>
+      <div class="box"><div class="sec-t">My Clinical Notes</div><textarea id="popMMNote" rows="3">${esc(m.note||'')}</textarea><div style="text-align:right; margin-top:6px;"><button type="button" class="btn btn-primary btn-xs" data-action="save-mm-note" data-rem="${escAttr(modalRem)}" data-src="pop">Save Note</button></div></div>`;
+  } else if (target === "rm-rel") {
+    document.getElementById("rm-rel").innerHTML = `<div class="box"><div class="sec-t">Remedy Relationships (Click to open)</div><div>${renderRelChips(m.rel)}</div></div>`;
+  } else if (target === "rm-ext") {
+    const ext = rubrics.filter(r => r.remedies && r.remedies[modalRem]).sort((a,b) => b.remedies[modalRem] - a.remedies[modalRem]);
+    document.getElementById("rm-ext").innerHTML = `<div style="font-weight:700; margin-bottom:6px;">Found in ${ext.length} rubrics:</div>` + (ext.slice(0,100).map(r=>`<div style="font-size:12px; display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid var(--border);"><span>${esc(r.rubric)}</span><span class="g${r.remedies[modalRem]}">Grade ${r.remedies[modalRem]}</span></div>`).join("") || "None");
+  }
+}
+async function saveQuickMMNote(rem, src) {
+  const note = document.getElementById(src === "lib" ? "libMMNote" : "popMMNote").value.trim();
+  const obj = Object.assign({}, getMM(rem) || { rem, name:rem }, { note });
+  await dbPut("mm", obj); customMM[rem] = obj; toast("Clinical note saved!");
+}
+async function saveManualMM() {
+  const rem = document.getElementById("mAbbr").value.trim(), name = document.getElementById("mName").value.trim();
+  if (!rem || !name) return toast("Abbreviation and Full Name required");
+  const obj = { rem, name, kingdom:document.getElementById("mKing").value, miasm:document.getElementById("mMiasm").value, thermal:document.getElementById("mTherm").value.trim(), thirst:document.getElementById("mThirst").value.trim(), mind:document.getElementById("mMind").value.trim(), keynotes:document.getElementById("mKey").value.trim(), modalities:document.getElementById("mMod").value.trim(), rel:document.getElementById("mRel").value.trim(), note:document.getElementById("mNote").value.trim() };
+  await dbPut("mm", obj); customMM[rem] = obj; window.closeModal("addMMModal"); renderMMList(); renderAllAnalysisTabs(); toast(`Saved ${rem}!`);
+}
+async function uploadMMFiles(fileList) {
+  const mode = document.querySelector('input[name="mmMode"]:checked').value;
+  if (mode === "replace") { await dbClear("mm"); customMM = {}; }
+  let added = 0;
+  for (const f of Array.from(fileList)) {
+    const t = await f.text();
+    if (f.name.endsWith(".json")) {
+      const d = JSON.parse(t), arr = Array.isArray(d) ? d : (d.mm || []);
+      for (const m of arr) { if (m && m.rem) { await dbPut("mm", m); customMM[m.rem] = m; added++; } }
+    } else {
+      const lines = t.split(/\r?\n/);
+      for (let i = 1; i < lines.length; i++) {
+        const c = parseCSV(lines[i]); if (c.length < 2 || !c[0].trim()) continue;
+        const m = { rem:c[0].trim(), name:c[1].trim(), kingdom:c[2]||"Plant", miasm:c[3]||"Psora", thermal:c[4]||"", thirst:c[5]||"", mind:c[6]||"", keynotes:c[7]||"", modalities:c[8]||"", rel:c[9]||"", note:c[10]||"" };
+        await dbPut("mm", m); customMM[m.rem] = m; added++;
+      }
+    }
+  }
+  const sum = document.getElementById("mmUploadSummary");
+  sum.style.display = "block"; sum.innerHTML = `<strong>Done!</strong> Imported ${added} remedies.`;
+  renderMMList(); renderAllAnalysisTabs(); toast(`Imported ${added} remedies!`);
+}
+function downloadSampleMMCsv() {
+  const csv = 'rem,name,kingdom,miasm,thermal,thirst,mind,keynotes,modalities,rel,note\nThuj,"Thuja Occidentalis",Plant,Sycosis,Chilly,Moderate,"Secretive, fixed ideas","Warts, polyps, vaccination effects","Agg: Damp, 3 AM/3 PM","Comp: Med, Sil",""';
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type:"text/csv" })); a.download = "Sample_MateriaMedica.csv"; a.click();
+}
+
+// ==================== 13. OFFLINE PDF BOOK LIBRARY ====================
+function renderBookCats() {
+  const cats = ["All","Materia Medica","Repertory","Organon","Clinical"];
+  document.getElementById("bookCatBar").innerHTML = cats.map(c => `<button type="button" class="az-btn ${activeBookCat===c?'active':''}" data-action="set-book-cat" data-cat="${escAttr(c)}">${esc(c)}</button>`).join("");
+}
+function renderBookList() {
+  const totalMB = (books.reduce((s, b) => s + (b.size || 0), 0) / 1048576).toFixed(1);
+  document.getElementById("bookStatsBadge").textContent = `${books.length} Books (${totalMB} MB)`;
+  const q = (document.getElementById("bookSearch").value || "").trim().toLowerCase();
+  const filt = books.filter(b => (activeBookCat === "All" || b.category === activeBookCat) && (!q || (b.title + " " + b.category).toLowerCase().includes(q)));
+  document.getElementById("bookList").innerHTML = filt.map(b => `
+    <div class="mm-card ${b.id===selectedBookId?'active':''}" data-action="select-book" data-id="${b.id}">
+      <div style="display:flex; justify-content:space-between; gap:6px;">
+        <strong style="color:var(--primary); font-size:12.5px;">📄 ${esc(b.title)}</strong>
+        <button type="button" class="btn btn-danger btn-xs" data-action="del-book" data-id="${b.id}">✕</button>
+      </div>
+      <div style="font-size:11px; color:var(--muted);">${esc(b.category)} • ${((b.size||0)/1048576).toFixed(1)} MB</div>
+    </div>`).join("") || `<div style="text-align:center; color:var(--muted); padding:20px; font-size:12px;">No PDF books uploaded yet.</div>`;
+}
+async function uploadPdfBooks(fileList) {
+  const cat = document.getElementById("bookUploadCat").value; let added = 0;
+  for (const f of Array.from(fileList)) {
+    if (!f.name.toLowerCase().endsWith(".pdf") && f.type !== "application/pdf") continue;
+    const rec = { id:Date.now() + Math.floor(Math.random()*999), title:f.name.replace(/\.pdf$/i,""), category:cat, size:f.size, blob:f, bookmarks:[] };
+    await dbPut("books", rec); books.unshift(rec); added++;
+  }
+  renderBookList(); if (added) toast(`Uploaded ${added} PDF book(s)!`);
+}
+function selectBook(id) {
+  const b = books.find(x => x.id === id); if (!b) return;
+  selectedBookId = id;
+  if (currentPdfUrl) { try { URL.revokeObjectURL(currentPdfUrl); } catch (e) {} }
+  currentPdfUrl = b.blob ? URL.createObjectURL(b.blob) : "";
+  renderBookList();
+  document.getElementById("bookSplit").classList.add("show-detail");
+  document.getElementById("bookMain").innerHTML = `
+    <div class="book-toolbar">
+      <div style="display:flex; align-items:center; gap:6px;">
+        <button type="button" class="btn btn-outline btn-xs mobile-back" data-action="book-back">← Books</button>
+        <strong style="color:var(--primary); font-size:13px;">📄 ${esc(b.title)}</strong>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="btn btn-outline btn-xs" data-action="toggle-bm">🔖 Bookmarks (${(b.bookmarks||[]).length})</button>
+        ${currentPdfUrl ? `<a href="${currentPdfUrl}" target="_blank" rel="noopener" class="btn btn-primary btn-xs">↗️ Open Full PDF</a>` : ''}
+      </div>
+    </div>
+    ${currentPdfUrl ? `<iframe class="book-iframe" src="${currentPdfUrl}"></iframe>` : `<div style="padding:20px;">PDF unavailable.</div>`}
+    <div class="bm-panel" id="bmPanel">
+      <div class="sec-t">Bookmarks & Study Notes</div>
+      <div style="display:flex; gap:6px; margin-bottom:8px;">
+        <input type="text" id="bmPage" placeholder="Page #" style="width:75px;">
+        <input type="text" id="bmNote" placeholder="Study note..." style="flex:1;">
+        <button type="button" class="btn btn-primary btn-xs" data-action="add-bm">+ Save</button>
+      </div>
+      <div id="bmList">${renderBookmarksHtml(b)}</div>
+    </div>`;
+}
+function renderBookmarksHtml(b) {
+  return (b.bookmarks || []).map(bm => `
+    <div style="display:flex; justify-content:space-between; font-size:12px; padding:4px 0; border-bottom:1px solid var(--border);">
+      <span><strong>p.${esc(bm.page||'-')}</strong> — ${esc(bm.note)}</span>
+      <button type="button" class="btn btn-danger btn-xs" data-action="del-bm" data-bid="${bm.id}">✕</button>
+    </div>`).join("") || `<div style="font-size:11.5px; color:var(--muted);">No bookmarks yet.</div>`;
+}
+async function addBookmark() {
+  const b = books.find(x => x.id === selectedBookId); if (!b) return;
+  const note = document.getElementById("bmNote").value.trim(), page = document.getElementById("bmPage").value.trim();
+  if (!note) return toast("Enter study note");
+  b.bookmarks = b.bookmarks || []; b.bookmarks.unshift({ id:Date.now(), page, note });
+  await dbPut("books", b);
+  document.getElementById("bmNote").value = ""; document.getElementById("bmPage").value = "";
+  document.getElementById("bmList").innerHTML = renderBookmarksHtml(b); toast("Bookmark saved!");
+}
+async function deleteBookmark(bid) {
+  const b = books.find(x => x.id === selectedBookId); if (!b) return;
+  b.bookmarks = (b.bookmarks || []).filter(x => x.id !== bid);
+  await dbPut("books", b); document.getElementById("bmList").innerHTML = renderBookmarksHtml(b);
+}
+async function deleteBook(id) {
+  if (!(await askConfirm("Delete Book", "Delete this PDF book permanently?"))) return;
+  await dbDelete("books", id); books = books.filter(x => x.id !== id);
+  if (selectedBookId === id) { selectedBookId = null; document.getElementById("bookMain").innerHTML = `<div style="margin:auto; color:var(--muted);">Book deleted.</div>`; }
+  renderBookList(); toast("Book deleted");
+}
+
+// ==================== 14. PATIENT EMR & VOICE-TO-TEXT ====================
+function startVoiceNotes() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return toast("Voice-to-Text not supported in this browser");
+  const rec = new SR(); rec.lang = "en-IN";
+  const btn = document.getElementById("btnMic");
+  btn.textContent = "🔴 Listening...";
+  rec.onresult = e => { const ta = document.getElementById("ptChief"); ta.value = (ta.value ? ta.value + " " : "") + e.results[0][0].transcript; };
+  rec.onend = () => { btn.textContent = "🎤 Voice-to-Text"; };
+  rec.onerror = () => { btn.textContent = "🎤 Voice-to-Text"; toast("Mic unavailable"); };
+  rec.start();
+}
+function prescribeToEMR(remName) {
+  document.getElementById("rxRem").value = remName;
+  window.openModal("emrModal");
+  window.activateTab("emr", "emr-rx");
+  toast("Sent to EMR Rx: " + remName);
+}
+async function saveCase() {
+  const name = document.getElementById("ptName").value.trim();
+  if (!name) return toast("Enter patient name in Case-Taking tab");
+  const rec = {
+    id:Date.now(), date:new Date().toLocaleDateString(), name,
+    age:document.getElementById("ptAge").value.trim(), phone:document.getElementById("ptPhone").value.trim(),
+    thermal:document.getElementById("ptTherm").value.trim(), thirst:document.getElementById("ptThirst").value.trim(),
+    mind:document.getElementById("ptMind").value.trim(), chief:document.getElementById("ptChief").value.trim(),
+    rxRem:document.getElementById("rxRem").value.trim(), rxPot:document.getElementById("rxPot").value,
+    rxDose:document.getElementById("rxDose").value.trim(), rxKent:document.getElementById("rxKent").value,
+    rxNotes:document.getElementById("rxNotes").value.trim(), clipboards:JSON.parse(JSON.stringify(clipboards))
+  };
+  await dbPut("cases", rec); renderSavedCases(); toast("Case saved!");
+}
+async function renderSavedCases() {
+  const cases = (await dbGetAll("cases")).sort((a,b) => b.id - a.id);
+  document.getElementById("savedCasesList").innerHTML = cases.map(c => `
+    <div class="box" style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+      <div><strong>${esc(c.name)}</strong> <span style="font-size:11px; color:var(--muted);">(${esc(c.date)})</span><div style="font-size:12px; color:var(--sec);">Rx: ${esc(c.rxRem||'-')} ${esc(c.rxPot||'')}</div></div>
+      <div style="display:flex; gap:4px;"><button type="button" class="btn btn-primary btn-xs" data-action="load-case" data-id="${c.id}">Load</button><button type="button" class="btn btn-danger btn-xs" data-action="del-case" data-id="${c.id}">Del</button></div>
+    </div>`).join("") || `<div style="text-align:center; color:var(--muted); padding:20px;">No saved cases yet.</div>`;
+}
+async function loadCase(id) {
+  const c = (await dbGetAll("cases")).find(x => x.id === id); if (!c) return;
+  document.getElementById("ptName").value = c.name||""; document.getElementById("ptAge").value = c.age||"";
+  document.getElementById("ptPhone").value = c.phone||""; document.getElementById("ptTherm").value = c.thermal||"";
+  document.getElementById("ptThirst").value = c.thirst||""; document.getElementById("ptMind").value = c.mind||"";
+  document.getElementById("ptChief").value = c.chief||""; document.getElementById("rxRem").value = c.rxRem||"";
+  document.getElementById("rxPot").value = c.rxPot||"200C"; document.getElementById("rxDose").value = c.rxDose||"";
+  document.getElementById("rxKent").value = c.rxKent||""; document.getElementById("rxNotes").value = c.rxNotes||"";
+  if (Array.isArray(c.clipboards)) clipboards = JSON.parse(JSON.stringify(c.clipboards));
+  renderClipboards(); renderAllAnalysisTabs(); window.closeModal("emrModal"); toast("Loaded case: " + c.name);
+}
+async function deleteCase(id) {
+  if (!(await askConfirm("Delete Case", "Delete this patient case permanently?"))) return;
+  await dbDelete("cases", id); renderSavedCases(); toast("Case deleted");
+}
+
+// ==================== 15. WHATSAPP & PRINT PREVIEW ====================
+function normalizeWaPhone(raw) {
+  const digits = String(raw || "").replace(/\D/g, "");
+  if (!digits) return "";
+  if (digits.length === 10) return "91" + digits;
+  if (digits.length === 11 && digits.startsWith("0")) return "91" + digits.slice(1);
+  return digits;
+}
+function updateWhatsAppLinks() {
+  const ph = normalizeWaPhone(document.getElementById("waPhone").value);
+  const enc = encodeURIComponent(document.getElementById("waMsgEdit").value || "");
+  document.getElementById("waPhoneBadge").textContent = !ph ? "Select contact in WhatsApp" : (ph.length === 12 && ph.startsWith("91") ? `+91 ${ph.slice(2)}` : `+${ph}`);
+  const q = `${ph ? "phone=" + ph + "&" : ""}text=${enc}`;
+  document.getElementById("waWebLink").href = `https://api.whatsapp.com/send?${q}`;
+  document.getElementById("waAppLink").href = `whatsapp://send?${q}`;
+}
+function openWhatsAppModal(overrideRem, overrideDose) {
+  const topR = lastRanked[0] ? ((getMM(lastRanked[0].rem)||{}).name || lastRanked[0].rem) : "";
+  const rx = overrideRem || document.getElementById("rxRem").value.trim() || topR || "As advised";
+  const pot = document.getElementById("rxPot").value || "200C";
+  document.getElementById("waPtName").value = document.getElementById("ptName").value.trim();
+  document.getElementById("waPhone").value = document.getElementById("ptPhone").value.trim();
+  document.getElementById("waRem").value = /\b(30C|200C|1M|10M|LM|6X|Q)\b/i.test(rx) ? rx : `${rx} ${pot}`;
+  document.getElementById("waDose").value = overrideDose || document.getElementById("rxDose").value.trim() || "4 pills TDS x 7 days";
+  rebuildWhatsAppMessage(); window.openModal("waModal");
+}
+function rebuildWhatsAppMessage() {
+  const lang = document.getElementById("waLang").value, pt = document.getElementById("waPtName").value.trim() || (lang==="gu"?"દર્દી":"Patient");
+  const rem = document.getElementById("waRem").value.trim(), dose = document.getElementById("waDose").value.trim(), fup = document.getElementById("waFollowup").value.trim();
+  const lines = [];
+  if (document.getElementById("waIncHeader").checked) lines.push(`*${clinicInfo.name}*`, clinicInfo.doc, clinicInfo.addr, "");
+  if (lang === "gu") {
+    lines.push(`નમસ્તે *${pt}*,`, `• *દવા (Rx):* ${rem}`, `• *માત્રા:* ${dose}`);
+    if (fup) lines.push(`• *ફરી બતાવવાનું:* ${fup}`);
+    if (document.getElementById("waIncPareji").checked) lines.push("", "*હોમિયોપેથીક દવા લેવાની રીત અને પરેજી:*", "૧. દવા લેવાના ૧૫–૩૦ મિનિટ પહેલાં અને પછી કંઈ ખાવું-પીવું નહીં.", "૨. ગોળીઓને હાથથી અડવી નહીં, જીભ નીચે મૂકી ચૂસવી.", "૩. કોફી, મિન્ટ, કપૂર, કાચું લસણ-ડુંગળી અને તમાકુ ટાળવા.");
+  } else {
+    lines.push(`Hello *${pt}*,`, `• *Medicine (Rx):* ${rem}`, `• *Dosage:* ${dose}`);
+    if (fup) lines.push(`• *Follow-up:* ${fup}`);
+    if (document.getElementById("waIncPareji").checked) lines.push("", "*Homeopathic Precautions:*", "1. Keep 15–30 min gap before/after medicine.", "2. Dissolve pills under tongue without touching.", "3. Avoid coffee, mint, camphor, raw onion/garlic, tobacco.");
+  }
+  const msg = lines.join("\n");
+  document.getElementById("waMsgEdit").value = msg;
+  document.getElementById("waPreviewBubble").textContent = msg;
+  updateWhatsAppLinks();
+}
+function fallbackCopyText(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+  try { document.execCommand("copy"); } catch (e) {}
+  document.body.removeChild(ta); toast("✅ Copied!");
+}
+function copyWhatsAppMsg() {
+  const msg = document.getElementById("waMsgEdit").value || "";
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(msg).then(() => toast("✅ Copied!")).catch(() => fallbackCopyText(msg));
+  else fallbackCopyText(msg);
+}
+async function shareWhatsAppMsg() {
+  const msg = document.getElementById("waMsgEdit").value || "";
+  if (navigator.share) { try { await navigator.share({ title:"Homeopathic Prescription", text:msg }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+  copyWhatsAppMsg();
+}
+
+function openPrintModal(preset, overrideRem, overrideDose) {
+  printOverrideRem = overrideRem || ""; printOverrideDose = overrideDose || "";
+  document.getElementById("clName").value = clinicInfo.name;
+  document.getElementById("clDoc").value = clinicInfo.doc;
+  document.getElementById("clAddr").value = clinicInfo.addr;
+  if (preset === "totality" || preset === "sim") { document.getElementById("prSecTot").checked = true; document.getElementById("prSecScores").checked = true; }
+  renderPrintPreviewPaper(); window.openModal("printModal");
+}
+async function saveClinicSettings() {
+  clinicInfo = { name:document.getElementById("clName").value.trim()||clinicInfo.name, doc:document.getElementById("clDoc").value.trim()||clinicInfo.doc, addr:document.getElementById("clAddr").value.trim()||clinicInfo.addr };
+  await dbPut("settings", { key:"clinic", value:clinicInfo });
+  document.getElementById("clinicEditBox").style.display = "none"; renderPrintPreviewPaper(); toast("Letterhead saved!");
+}
+function buildPrintHtmlInner() {
+  const lang = document.getElementById("prLang").value, pt = document.getElementById("ptName").value.trim() || "Patient", age = document.getElementById("ptAge").value.trim() || "-";
+  const chief = document.getElementById("ptChief").value.trim(), topR = lastRanked[0] ? ((getMM(lastRanked[0].rem)||{}).name || lastRanked[0].rem) : "-";
+  const rem = printOverrideRem || document.getElementById("rxRem").value.trim() || topR;
+  const pot = printOverrideRem ? "" : (document.getElementById("rxPot").value || "200C");
+  const dose = printOverrideDose || document.getElementById("rxDose").value.trim() || "4 pills TDS x 7 days";
+  let h = "";
+  if (document.getElementById("prSecHead").checked) {
+    h += `<div style="border-bottom:2px solid #1a5276; padding-bottom:8px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:flex-end;">
+      <div><div style="font-size:16px; font-weight:800; color:#1a5276;">${esc(clinicInfo.name)}</div><div style="font-size:12px; font-weight:600;">${esc(clinicInfo.doc)}</div><div style="font-size:11px; color:#475569;">${esc(clinicInfo.addr)}</div></div>
+      <div style="font-size:11px; color:#475569;">Date: ${new Date().toLocaleDateString()}</div>
+    </div>`;
+  }
+  if (document.getElementById("prSecPt").checked) h += `<div style="margin-bottom:10px; font-size:12px;"><strong>Patient:</strong> ${esc(pt)} &nbsp;|&nbsp; <strong>Age/Sex:</strong> ${esc(age)}${chief ? `<br><strong>Chief Complaint:</strong> ${esc(chief)}` : ''}</div>`;
+  if (document.getElementById("prSecRx").checked) h += `<div style="background:#f8fafc; border:1px solid #cbd5e1; border-left:4px solid #1a5276; padding:10px 12px; border-radius:6px; margin-bottom:10px;"><div style="font-size:14px; font-weight:800; color:#1a5276;">℞ ${esc(rem)} ${esc(pot)}</div><div style="font-size:12px; margin-top:3px;"><strong>Dosage:</strong> ${esc(dose)}</div></div>`;
+  if (document.getElementById("prSecPareji").checked) {
+    h += lang === "bi"
+      ? `<div style="font-size:11.5px; margin-bottom:10px; border-top:1px dashed #cbd5e1; padding-top:8px;"><strong>પરેજી / Precautions:</strong><br>• દવા લેવાના ૧૫–૩૦ મિનિટ પહેલાં અને પછી કંઈ ખાવું-પીવું નહીં.<br>• કોફી, મિન્ટ, કપૂર, કાચું લસણ-ડુંગળી અને તમાકુ ટાળવા.</div>`
+      : `<div style="font-size:11.5px; margin-bottom:10px; border-top:1px dashed #cbd5e1; padding-top:8px;"><strong>Precautions:</strong> Keep 15–30 min gap before/after medicine. Dissolve pills under tongue. Avoid coffee, mint, camphor, raw onion/garlic, tobacco.</div>`;
+  }
+  if (document.getElementById("prSecTot").checked && activeItemsCache.length) h += `<div style="margin-bottom:10px;"><strong>Totality (${activeItemsCache.length}):</strong><br>${activeItemsCache.map((it,i)=>`${i+1}. ${esc(it.rubric.rubric)}`).join("<br>")}</div>`;
+  if (document.getElementById("prSecScores").checked && lastRanked.length) h += `<div><strong>Top 5 Scores:</strong><br>${lastRanked.slice(0,5).map((r,i)=>`#${i+1} ${esc(r.rem)} — ${r.confidence}% (Cov ${r.cov}/${activeItemsCache.length}, Deg ${r.deg})`).join("<br>")}</div>`;
+  return h;
+}
+function renderPrintPreviewPaper() {
+  const p = document.getElementById("printPreviewPaper");
+  p.className = "paper-sheet " + (document.getElementById("prSize").value === "a5" ? "a5" : "");
+  p.innerHTML = buildPrintHtmlInner();
+}
+function downloadPrintHtml() {
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Prescription</title><style>body{font-family:sans-serif;max-width:700px;margin:20px auto;padding:12px;}</style></head><body>${buildPrintHtmlInner()}</body></html>`;
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([html], { type:"text/html" })); a.download = "Prescription.html"; a.click();
+}
+
+// ==================== 16. IMPORT, BACKUP & HELPERS ====================
+async function importRepertoryFiles(e) {
+  const files = Array.from(e.target.files); if (!files.length) return;
+  window.closeModal("dbModal");
+  const bar = document.getElementById("importBar"), txt = document.getElementById("importText"), fill = document.getElementById("importFill");
+  bar.style.display = "flex"; let added = 0;
+  try {
+    for (const f of files) {
+      const t = await f.text(); let batch = [];
+      if (f.name.endsWith(".json")) {
+        const d = JSON.parse(t), arr = Array.isArray(d) ? d : (d.repertory || []);
+        for (let i = 0; i < arr.length; i++) {
+          batch.push({ source:(arr[i].source||"S").toUpperCase(), chapter:(arr[i].chapter||"GENERALS").toUpperCase(), rubric:arr[i].rubric, remedies:arr[i].remedies||{} });
+          if (batch.length >= 500) { await dbBatchRubrics(batch); added += batch.length; batch = []; fill.style.width = Math.round(((i+1)/arr.length)*100) + "%"; txt.textContent = `Imported ${added}...`; }
+        }
+      } else {
+        const lines = t.split(/\r?\n/), hasS = (lines[0]||"").toLowerCase().startsWith("source,");
+        for (let i = 1; i < lines.length; i++) {
+          const c = parseCSV(lines[i].trim()); let src="S", ch, rub, rs;
+          if (hasS && c.length >= 4) { src=c[0].trim().toUpperCase().slice(0,1)||"S"; ch=c[1].trim().toUpperCase(); rub=c[2].trim(); rs=c[3]; }
+          else if (c.length >= 3) { ch=c[0].trim().toUpperCase(); rub=c[1].trim(); rs=c[2]; } else continue;
+          const rm = {}; rs.split(/[;,]/).forEach(p => { const s = p.trim(); if (!s) return; const [k,v] = s.includes(":") ? s.split(":") : s.split(/\s+/); if (k && k.trim()) rm[k.trim()] = Number(v)||1; });
+          batch.push({ source:src, chapter:ch||"GENERALS", rubric:rub, remedies:rm });
+          if (batch.length >= 500) { await dbBatchRubrics(batch); added += batch.length; batch = []; fill.style.width = Math.round((i/lines.length)*100) + "%"; txt.textContent = `Imported ${added}...`; }
+        }
+      }
+      if (batch.length) { await dbBatchRubrics(batch); added += batch.length; }
+    }
+    rubrics = await dbGetAll("rubrics"); renderChapters(); renderRubrics(true); toast(`Imported ${added} rubrics!`);
+  } catch (err) { toast("Import error"); }
+  setTimeout(() => { bar.style.display = "none"; fill.style.width = "0%"; }, 1500);
+  e.target.value = "";
+}
+async function exportBackup() {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ cases:await dbGetAll("cases"), mm:await dbGetAll("mm") }, null, 2)], { type:"application/json" })); a.download = "RadarSynth_Backup.json"; a.click(); toast("Backup downloaded");
+}
+async function restoreBackup(e) {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (Array.isArray(d.cases)) for (const c of d.cases) await dbPut("cases", c);
+    if (Array.isArray(d.mm)) for (const m of d.mm) { if (m.rem) { await dbPut("mm", m); customMM[m.rem] = m; } }
+    renderMMList(); renderSavedCases(); renderAllAnalysisTabs(); toast("Restored!");
+  } catch (err) { toast("Invalid backup file"); }
+  e.target.value = "";
+}
+async function clearAllRubrics() {
+  if (!(await askConfirm("Clear Rubrics", "Delete all rubrics from DB? Cases & MM stay safe."))) return;
+  await dbClear("rubrics"); rubrics = []; renderChapters(); renderRubrics(true); window.closeModal("dbModal"); toast("Rubrics cleared");
+}
+function parseCSV(line) {
+  const res = []; let cur = "", inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') { if (inQ && line[i+1] === '"') { cur += '"'; i++; } else inQ = !inQ; }
+    else if (ch === ',' && !inQ) { res.push(cur); cur = ""; } else cur += ch;
+  }
+  res.push(cur); return res;
+}
+function toggleDark() {
+  const d = document.body.classList.toggle("dark");
+  document.getElementById("btnDark").textContent = d ? "☀️" : "🌙";
+  try { localStorage.setItem("rs314_dark", d ? "1" : "0"); } catch (e) {}
+}
+function askConfirm(t, m) { return new Promise(res => { document.getElementById("cTitle").textContent = t; document.getElementById("cMsg").textContent = m; confirmFn = res; window.openModal("confirmModal"); }); }
+function resolveConfirm(v) { window.closeModal("confirmModal"); if (confirmFn) { confirmFn(v); confirmFn = null; } }
+function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function escAttr(s) { return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+let toastT = null;
+function toast(m) { const t = document.getElementById("toast"); t.textContent = m; t.style.display = "block"; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = "none", 2400); }
+
+initApp();
+</script>
+</body>
+</html>
