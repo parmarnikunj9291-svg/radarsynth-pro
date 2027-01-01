@@ -1,4 +1,4 @@
-const CACHE_NAME = 'radarsynth-pro-v3.14';
+const CACHE_NAME = 'radarsynth-pro-v3.15';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (e) => {
