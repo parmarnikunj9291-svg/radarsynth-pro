@@ -2153,5 +2153,204 @@ function toast(m) { const t = document.getElementById("toast"); t.textContent = 
 
 initApp();
 </script>
+  <script id="rs-db-backup-addon">
+(function () {
+  if (window.__rsDbBackupAddon) return;
+  window.__rsDbBackupAddon = true;
+  var UNDO_KEY = "rs_v314_undo_snapshot";
+
+  function getDbNames() {
+    if (!window.indexedDB || typeof indexedDB.databases !== "function") return Promise.resolve([]);
+    return indexedDB.databases().then(function (list) {
+      return (list || []).map(function (d) { return d && d.name; }).filter(Boolean);
+    }).catch(function () { return []; });
+  }
+
+  function dumpStore(dbName, storeName) {
+    return new Promise(function (resolve) {
+      var req = indexedDB.open(dbName);
+      req.onerror = function () { resolve([]); };
+      req.onsuccess = function () {
+        var db = req.result;
+        if (!db.objectStoreNames.contains(storeName)) { db.close(); return resolve([]); }
+        var tx = db.transaction(storeName, "readonly");
+        var g = tx.objectStore(storeName).getAll();
+        g.onsuccess = function () {
+          var rows = (g.result || []).map(function (row) {
+            if (row && row.blob instanceof Blob) {
+              var c = Object.assign({}, row);
+              delete c.blob;
+              c._blobSkipped = true;
+              return c;
+            }
+            return row;
+          });
+          db.close();
+          resolve(rows);
+        };
+        g.onerror = function () { db.close(); resolve([]); };
+      };
+    });
+  }
+
+  async function createSnapshot(includeRubrics) {
+    var ls = {};
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && k !== UNDO_KEY) ls[k] = localStorage.getItem(k);
+    }
+    var names = await getDbNames();
+    var idb = {};
+    for (var d = 0; d < names.length; d++) {
+      var dbName = names[d];
+      var stores = await new Promise(function (res) {
+        var r = indexedDB.open(dbName);
+        r.onerror = function () { res([]); };
+        r.onsuccess = function () {
+          var s = Array.from(r.result.objectStoreNames || []);
+          r.result.close();
+          res(s);
+        };
+      });
+      idb[dbName] = {};
+      for (var s = 0; s < stores.length; s++) {
+        var stName = stores[s];
+        if (!includeRubrics && stName === "rubrics") continue;
+        idb[dbName][stName] = await dumpStore(dbName, stName);
+      }
+    }
+    return { app: "RadarSynth Pro", version: "3.14", exported_at: new Date().toISOString(), include_rubrics: !!includeRubrics, localStorage: ls, indexedDB: idb };
+  }
+
+  async function downloadJsonBackup(includeRubrics) {
+    try {
+      var data = await createSnapshot(includeRubrics);
+      var stamp = new Date().toISOString().slice(0, 10);
+      var fname = "RadarSynth_v314_" + (includeRubrics ? "ALL_" : "CLINICAL_") + stamp + ".json";
+      var blob = new Blob([JSON.stringify(data)], { type: "application/json" });
+      var file = new File([blob], fname, { type: "application/json" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: fname }); return; } catch (_) {}
+      }
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = fname;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+      if (typeof toast === "function") toast("Backup saved: " + fname);
+    } catch (e) {
+      alert("Backup error: " + (e && e.message ? e.message : e));
+    }
+  }
+
+  async function restoreSnapshot(parsed) {
+    if (parsed.localStorage) {
+      Object.keys(parsed.localStorage).forEach(function (k) {
+        try { localStorage.setItem(k, String(parsed.localStorage[k])); } catch (_) {}
+      });
+    }
+    if (parsed.indexedDB) {
+      var dbNames = Object.keys(parsed.indexedDB);
+      for (var i = 0; i < dbNames.length; i++) {
+        var dbName = dbNames[i];
+        var stores = parsed.indexedDB[dbName] || {};
+        var stNames = Object.keys(stores);
+        for (var j = 0; j < stNames.length; j++) {
+          var stName = stNames[j];
+          var rows = stores[stName] || [];
+          await (function (dName, sName, list) {
+            return new Promise(function (resolve) {
+              var req = indexedDB.open(dName);
+              req.onerror = function () { resolve(); };
+              req.onsuccess = function () {
+                var db = req.result;
+                if (!db.objectStoreNames.contains(sName)) { db.close(); return resolve(); }
+                var tx = db.transaction(sName, "readwrite");
+                var st = tx.objectStore(sName);
+                st.clear();
+                for (var k = 0; k < list.length; k++) { try { st.put(list[k]); } catch (_) {} }
+                tx.oncomplete = function () { db.close(); resolve(); };
+                tx.onerror = function () { db.close(); resolve(); };
+              };
+            });
+          })(dbName, stName, rows);
+        }
+      }
+    }
+  }
+
+  function enhanceDbModal() {
+    var modal = document.getElementById("dbModal");
+    if (!modal || document.getElementById("rsFullBackupRow")) return;
+    var body = modal.querySelector(".modal-body");
+    if (!body) return;
+
+    var box = document.createElement("div");
+    box.id = "rsFullBackupRow";
+    box.className = "box";
+    box.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;";
+
+    var btnFull = document.createElement("button");
+    btnFull.type = "button";
+    btnFull.className = "btn btn-primary";
+    btnFull.textContent = "💾 Full Backup (No Rubrics)";
+    btnFull.onclick = function () { downloadJsonBackup(false); };
+
+    var btnAll = document.createElement("button");
+    btnAll.type = "button";
+    btnAll.className = "btn btn-outline";
+    btnAll.textContent = "📦 All + Rubrics";
+    btnAll.onclick = function () { downloadJsonBackup(true); };
+
+    var btnUndo = document.createElement("button");
+    btnUndo.type = "button";
+    btnUndo.className = "btn btn-warn";
+    btnUndo.textContent = "↩️ Undo Last Restore";
+    btnUndo.onclick = async function () {
+      var raw = localStorage.getItem(UNDO_KEY);
+      if (!raw) return alert("કોઈ Undo snapshot નથી.");
+      await restoreSnapshot(JSON.parse(raw));
+      alert("Undo પૂર્ણ! App reload થશે.");
+      location.reload();
+    };
+
+    var inp = document.createElement("input");
+    inp.type = "file";
+    inp.accept = ".json,application/json";
+    inp.style.display = "none";
+    inp.onchange = async function (e) {
+      var f = e.target.files && e.target.files[0];
+      e.target.value = "";
+      if (!f) return;
+      try {
+        var parsed = JSON.parse(await f.text());
+        var snap = await createSnapshot(false);
+        localStorage.setItem(UNDO_KEY, JSON.stringify(snap));
+        await restoreSnapshot(parsed);
+        alert("Restore પૂર્ણ! App reload થશે.");
+        location.reload();
+      } catch (err) {
+        alert("Restore error: " + (err && err.message ? err.message : err));
+      }
+    };
+
+    var btnRest = document.createElement("button");
+    btnRest.type = "button";
+    btnRest.className = "btn btn-success";
+    btnRest.textContent = "📂 Full Restore";
+    btnRest.onclick = function () { inp.click(); };
+
+    box.append(btnFull, btnAll, btnRest, btnUndo, inp);
+    body.appendChild(box);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", enhanceDbModal);
+  } else {
+    enhanceDbModal();
+  }
+  setTimeout(enhanceDbModal, 500);
+})();
+</script>
 </body>
 </html>
